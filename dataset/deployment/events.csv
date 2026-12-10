@@ -1,0 +1,501 @@
+time,kind,detail
+2026-12-08T00:37:44,APP,Light set to 26% by hand
+2026-12-08T00:37:46,APP,Light set to 0% by hand
+2026-12-08T00:37:59,APP,Light set to 100% by hand
+2026-12-08T00:38:05,APP,Light set to 0% by hand
+2026-12-08T00:39:34,APP,Automatic brightness switched on
+2026-12-08T00:41:01,NODE,Bed sensor board went offline
+2026-12-08T00:41:07,NODE,Bed sensor board connected
+2026-12-08T00:42:03,APP,Light set to 33% by hand
+2026-12-08T00:42:05,APP,Light set to 0% by hand
+2026-12-08T02:21:47,GARMIN,"Tonight's suggested bedtime is now 21:15, 30 min earlier because you look tired"
+2026-12-08T05:21:47,GARMIN,"Tonight's suggested bedtime is now 21:00, 45 min earlier because you look tired"
+2026-12-08T09:43:21,NODE,Bed sensor board went offline
+2026-12-08T09:43:29,NODE,Bed sensor board connected
+2026-12-08T10:23:22,NODE,Bed sensor board went offline
+2026-12-08T10:36:40,NODE,Bed sensor board connected
+2026-12-08T10:38:03,NODE,Bed sensor board went offline
+2026-12-08T11:21:48,GARMIN,"Tonight's suggested bedtime is now 21:15, 30 min earlier because you look tired"
+2026-12-08T12:15:24,NODE,Bed sensor board connected
+2026-12-08T13:12:36,NODE,Bed sensor board went offline
+2026-12-08T13:12:41,NODE,Bed sensor board connected
+2026-12-08T13:13:18,NODE,Bed sensor board went offline
+2026-12-08T13:13:30,NODE,Bed sensor board connected
+2026-12-08T13:14:13,NODE,Bed sensor board went offline
+2026-12-08T13:14:17,NODE,Bed sensor board connected
+2026-12-08T13:15:19,APP,Automatic brightness switched on
+2026-12-08T13:15:28,APP,Light set to 2% by hand
+2026-12-08T13:15:29,APP,Automatic brightness switched on
+2026-12-08T13:19:28,APP,"Schedule saved: bedtime 21:30, wake 06:00"
+2026-12-08T13:39:04,NODE,Lamp board went offline
+2026-12-08T13:39:17,NODE,Lamp board connected
+2026-12-08T13:39:47,NODE,Lamp board went offline
+2026-12-08T13:39:57,NODE,Lamp board connected
+2026-12-08T13:41:56,NODE,Lamp board went offline
+2026-12-08T13:41:56,NODE,Lamp board connected
+2026-12-08T14:16:11,NODE,Bed sensor board went offline
+2026-12-08T14:16:15,NODE,Bed sensor board connected
+2026-12-08T14:17:10,NODE,Bed sensor board went offline
+2026-12-08T14:17:23,NODE,Bed sensor board connected
+2026-12-08T14:25:55,NODE,Bed sensor board went offline
+2026-12-08T14:26:07,NODE,Bed sensor board connected
+2026-12-08T15:20:30,NODE,Bed sensor board went offline
+2026-12-08T15:20:33,NODE,Bed sensor board connected
+2026-12-08T16:54:43,NODE,Bed sensor board went offline
+2026-12-08T16:54:58,NODE,Bed sensor board connected
+2026-12-08T16:56:35,APP,Light set to 0% by hand
+2026-12-08T16:56:40,APP,Automatic brightness switched on
+2026-12-08T17:22:13,APP,Light set to 0% by hand
+2026-12-08T17:22:17,APP,Automatic brightness switched on
+2026-12-08T18:45:00,WIND_DOWN,in bed before bedtime
+2026-12-08T18:47:13,AWAKE,sat up / got up
+2026-12-08T19:08:39,WIND_DOWN,in bed before bedtime
+2026-12-08T19:12:55,AWAKE,sat up / got up
+2026-12-08T20:09:20,APP,Light set to 0% by hand
+2026-12-08T20:09:24,APP,Light set to 0% by hand
+2026-12-08T20:23:54,APP,Light set to 100% by hand
+2026-12-08T20:40:26,APP,Light set to 100% by hand
+2026-12-08T20:40:27,APP,Automatic brightness switched on
+2026-12-08T20:40:38,APP,Light set to 0% by hand
+2026-12-08T20:40:40,APP,Light set to 100% by hand
+2026-12-08T20:40:45,APP,Light set to 0% by hand
+2026-12-08T20:41:06,APP,Light set to 5% by hand
+2026-12-08T20:41:08,APP,Light set to 100% by hand
+2026-12-08T20:42:52,APP,Light set to 0% by hand
+2026-12-08T20:43:11,APP,Light set to 100% by hand
+2026-12-08T20:44:30,APP,Automatic brightness switched on
+2026-12-08T20:44:33,APP,Light set to 0% by hand
+2026-12-08T20:44:39,APP,Light set to 42% by hand
+2026-12-08T20:44:51,NODE,Lamp board went offline
+2026-12-08T20:44:51,NODE,Lamp board connected
+2026-12-08T20:45:03,APP,Automatic brightness switched on
+2026-12-08T20:45:06,APP,Light set to 0% by hand
+2026-12-08T20:45:08,APP,Light set to 7% by hand
+2026-12-08T20:45:09,APP,Room-empty radar switched off
+2026-12-08T20:45:10,APP,Night light switched off
+2026-12-08T20:45:11,APP,Sleep automation switched off
+2026-12-08T20:45:11,APP,Garmin bedtime switched off
+2026-12-08T20:45:14,APP,Light set to 100% by hand
+2026-12-08T21:50:27,NODE,Lamp board connected
+2026-12-08T21:50:27,NODE,Bed sensor board connected
+2026-12-08T22:16:16,APP,Light set to 100% by hand
+2026-12-08T22:16:21,APP,Automatic brightness switched on
+2026-12-08T22:16:23,APP,Light set to 100% by hand
+2026-12-08T22:20:34,APP,Light set to 54% by hand
+2026-12-08T22:20:36,APP,Light set to 81% by hand
+2026-12-08T22:20:39,APP,Light set to 0% by hand
+2026-12-08T22:20:41,APP,Automatic brightness switched on
+2026-12-08T22:20:43,APP,Light set to 72% by hand
+2026-12-08T22:20:46,APP,Automatic brightness switched on
+2026-12-08T22:20:55,APP,Light set to 100% by hand
+2026-12-08T22:39:05,APP,Automatic brightness switched on
+2026-12-08T22:39:17,AWAKE,I'm awake pressed
+2026-12-08T22:39:33,APP,Sleep automation switched on
+2026-12-08T22:39:36,APP,Sleep now pressed
+2026-12-08T22:39:39,APP,Light set to 1% by hand
+2026-12-08T22:39:51,APP,Light set to 100% by hand
+2026-12-08T22:39:54,APP,Light set to 100% by hand
+2026-12-08T22:44:07,APP,Sleep automation switched off
+2026-12-08T22:57:32,APP,Automatic brightness switched on
+2026-12-08T22:57:54,APP,Light set to 100% by hand
+2026-12-08T22:59:15,APP,Light set to 0% by hand
+2026-12-08T22:59:39,APP,Light set to 100% by hand
+2026-12-08T23:00:03,APP,Light set to 0% by hand
+2026-12-08T23:00:30,APP,Light set to 100% by hand
+2026-12-08T23:03:22,APP,Automatic brightness switched on
+2026-12-08T23:03:49,APP,Light set to 98% by hand
+2026-12-08T23:03:56,APP,Light set to 0% by hand
+2026-12-08T23:04:14,APP,Light set to 100% by hand
+2026-12-08T23:04:46,APP,Light set to 0% by hand
+2026-12-08T23:04:53,APP,Light set to 100% by hand
+2026-12-08T23:05:00,APP,Automatic brightness switched on
+2026-12-08T23:05:25,APP,Light set to 0% by hand
+2026-12-08T23:05:26,APP,Light set to 100% by hand
+2026-12-08T23:05:32,APP,Automatic brightness switched on
+2026-12-08T23:05:43,APP,Light set to 0% by hand
+2026-12-08T23:05:45,APP,Light set to 100% by hand
+2026-12-08T23:05:51,APP,Light set to 100% by hand
+2026-12-08T23:05:53,APP,Automatic brightness switched on
+2026-12-08T23:06:05,APP,Light set to 100% by hand
+2026-12-08T23:06:08,APP,Light set to 1% by hand
+2026-12-08T23:06:32,APP,Light set to 100% by hand
+2026-12-08T23:06:33,APP,Automatic brightness switched on
+2026-12-08T23:06:37,APP,Light set to 100% by hand
+2026-12-08T23:06:45,APP,Light set to 100% by hand
+2026-12-08T23:07:43,APP,Automatic brightness switched on
+2026-12-08T23:08:17,APP,Sleep automation switched on
+2026-12-08T23:08:20,APP,Sleep now pressed
+2026-12-08T23:15:35,APP,Light set to 0% by hand
+2026-12-08T23:17:18,APP,Light set to 83% by hand
+2026-12-08T23:17:20,APP,Light set to 57% by hand
+2026-12-08T23:42:36,APP,Light set to 18% by hand
+2026-12-09T00:32:38,APP,Automatic brightness switched on
+2026-12-09T00:33:11,APP,Light set to 12% by hand
+2026-12-09T00:33:15,APP,Light set to 18% by hand
+2026-12-09T00:50:29,GARMIN,"Tonight's suggested bedtime is now 21:30, 45 min earlier because you look tired"
+2026-12-09T01:02:13,NODE,Lamp board went offline
+2026-12-09T01:02:14,NODE,Bed sensor board went offline
+2026-12-09T01:26:01,APP,Automatic brightness switched on
+2026-12-09T01:26:10,APP,Automatic brightness switched on
+2026-12-09T01:26:11,APP,Sleep now pressed
+2026-12-09T01:26:15,APP,Room-empty radar switched on
+2026-12-09T01:26:50,APP,Automatic brightness switched on
+2026-12-09T01:26:53,APP,Automatic brightness switched on
+2026-12-09T01:26:54,APP,Sleep now pressed
+2026-12-09T01:26:58,APP,Automatic brightness switched on
+2026-12-09T01:27:02,APP,Light set to 0% by hand
+2026-12-09T01:27:06,APP,Light set to 0% by hand
+2026-12-09T01:27:13,APP,Light set to 8% by hand
+2026-12-09T01:27:17,APP,Light set to 100% by hand
+2026-12-09T01:27:20,APP,Room-empty radar switched off
+2026-12-09T01:27:21,APP,Light set to 0% by hand
+2026-12-09T01:27:25,APP,Light set to 100% by hand
+2026-12-09T01:28:40,APP,Light set to 0% by hand
+2026-12-09T08:51:59,APP,Light set to 0% by hand
+2026-12-09T08:52:04,APP,Sleep automation switched off
+2026-12-09T08:52:06,APP,Light set to 0% by hand
+2026-12-09T10:39:38,NODE,Bed sensor board connected
+2026-12-09T10:39:38,NODE,Lamp board connected
+2026-12-09T10:44:26,NODE,Lamp board went offline
+2026-12-09T10:44:28,NODE,Bed sensor board went offline
+2026-12-09T10:50:54,APP,Light set to 0% by hand
+2026-12-09T10:51:35,APP,Light set to 0% by hand
+2026-12-09T10:56:36,APP,Light set to 0% by hand
+2026-12-09T10:57:57,APP,Light set to 0% by hand
+2026-12-09T10:58:04,APP,Light set to 100% by hand
+2026-12-09T11:00:22,NODE,Lamp board connected
+2026-12-09T11:00:33,NODE,Bed sensor board connected
+2026-12-09T11:00:40,APP,Light set to 0% by hand
+2026-12-09T11:00:41,NODE,Lamp board went offline
+2026-12-09T11:00:42,NODE,Lamp board connected
+2026-12-09T11:00:48,APP,Light set to 0% by hand
+2026-12-09T11:00:50,APP,Light set to 100% by hand
+2026-12-09T11:00:53,APP,Light set to 0% by hand
+2026-12-09T12:14:49,APP,Automatic brightness switched on
+2026-12-09T12:14:53,APP,Automatic brightness switched on
+2026-12-09T12:15:45,APP,Light set to 100% by hand
+2026-12-09T12:15:47,APP,Light set to 100% by hand
+2026-12-09T12:15:49,APP,Automatic brightness switched on
+2026-12-09T12:16:05,APP,Light set to 0% by hand
+2026-12-09T12:16:06,APP,Automatic brightness switched on
+2026-12-09T12:26:46,NODE,Lamp board connected
+2026-12-09T12:26:46,NODE,Bed sensor board connected
+2026-12-09T12:31:06,APP,Garmin bedtime switched on
+2026-12-09T12:33:47,APP,Sleep automation switched on
+2026-12-09T12:35:03,NODE,Lamp board connected
+2026-12-09T12:35:03,NODE,Bed sensor board connected
+2026-12-09T12:43:17,NODE,Lamp board connected
+2026-12-09T12:43:17,NODE,Bed sensor board connected
+2026-12-09T13:00:33,NODE,Lamp board connected
+2026-12-09T13:00:33,NODE,Bed sensor board connected
+2026-12-09T13:05:01,NODE,Lamp board went offline
+2026-12-09T13:05:01,NODE,Lamp board connected
+2026-12-09T13:05:54,NODE,Lamp board went offline
+2026-12-09T13:06:08,NODE,Lamp board connected
+2026-12-09T13:06:27,NODE,Lamp board went offline
+2026-12-09T13:06:27,NODE,Lamp board connected
+2026-12-09T13:08:18,NODE,Bed sensor board went offline
+2026-12-09T13:08:24,NODE,Bed sensor board connected
+2026-12-09T13:09:01,NODE,Bed sensor board went offline
+2026-12-09T13:10:03,APP,Thermal camera switched off
+2026-12-09T13:10:16,APP,Thermal camera switched on
+2026-12-09T13:10:53,APP,Radar switched on
+2026-12-09T13:11:12,APP,Radar switched off
+2026-12-09T13:14:26,NODE,Bed sensor board connected
+2026-12-09T13:15:12,NODE,Bed sensor board went offline
+2026-12-09T13:22:14,APP,Light set to 82% by hand
+2026-12-09T13:22:16,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T13:22:17,APP,Light set to 33% by hand
+2026-12-09T13:22:19,APP,Light set to 0% by hand
+2026-12-09T13:22:20,APP,Automatic brightness switched on
+2026-12-09T13:22:23,APP,Automatic brightness back on: sensing resumed
+2026-12-09T13:24:35,NODE,Bed sensor board connected
+2026-12-09T13:25:19,NODE,Bed sensor board went offline
+2026-12-09T13:25:23,NODE,Bed sensor board connected
+2026-12-09T14:10:15,NODE,Bed sensor board went offline
+2026-12-09T14:10:25,NODE,Bed sensor board connected
+2026-12-09T14:11:59,NODE,Bed sensor board went offline
+2026-12-09T14:12:06,NODE,Lamp board went offline
+2026-12-09T14:12:10,NODE,Bed sensor board connected
+2026-12-09T14:12:22,NODE,Lamp board connected
+2026-12-09T14:13:45,NODE,Bed sensor board went offline
+2026-12-09T14:14:00,NODE,Bed sensor board connected
+2026-12-09T15:02:52,APP,Light set to 67% by hand
+2026-12-09T15:02:54,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T15:02:56,APP,Automatic brightness switched on
+2026-12-09T15:02:58,APP,Automatic brightness back on: sensing resumed
+2026-12-09T15:03:36,APP,Light set to 97% by hand
+2026-12-09T15:03:38,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T15:03:44,APP,Thermal camera switched off
+2026-12-09T15:03:44,APP,Phone tracking switched off
+2026-12-09T15:03:45,APP,Garmin bedtime switched off
+2026-12-09T15:03:50,APP,Light set to 100% by hand
+2026-12-09T15:03:54,APP,Sleep automation switched off
+2026-12-09T15:03:58,APP,Automatic brightness switched on
+2026-12-09T15:04:01,APP,Automatic brightness back on: sensing resumed
+2026-12-09T15:04:02,APP,Light set to 0% by hand
+2026-12-09T15:04:04,APP,Automatic brightness switched on
+2026-12-09T15:04:04,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T15:04:07,APP,Automatic brightness back on: sensing resumed
+2026-12-09T15:04:53,APP,Light set to 0% by hand
+2026-12-09T15:04:54,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T15:05:04,APP,Light set to 67% by hand
+2026-12-09T15:05:05,APP,Light set to 0% by hand
+2026-12-09T15:05:13,APP,Automatic brightness switched on
+2026-12-09T15:05:13,APP,Automatic brightness back on: sensing resumed
+2026-12-09T15:29:17,APP,Light set to 55% by hand
+2026-12-09T15:29:18,APP,Automatic brightness switched on
+2026-12-09T15:29:23,APP,Radar switched on
+2026-12-09T15:29:25,APP,Thermal camera switched on
+2026-12-09T15:31:07,APP,Light set to 69% by hand
+2026-12-09T15:31:09,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T15:31:11,APP,Automatic brightness switched on
+2026-12-09T15:31:11,APP,Automatic brightness back on: sensing resumed
+2026-12-09T15:40:25,NODE,Lamp board went offline
+2026-12-09T15:40:25,NODE,Bed sensor board went offline
+2026-12-09T15:40:33,NODE,Bed sensor board connected
+2026-12-09T15:40:35,NODE,Lamp board connected
+2026-12-09T15:41:57,NODE,Lamp board went offline
+2026-12-09T15:41:58,NODE,Bed sensor board went offline
+2026-12-09T16:02:30,APP,Light set to 10% by hand
+2026-12-09T16:03:04,APP,Light set to 54% by hand
+2026-12-09T16:03:05,APP,Light set to 67% by hand
+2026-12-09T16:04:55,NODE,Lamp board connected
+2026-12-09T16:05:03,NODE,Bed sensor board connected
+2026-12-09T16:05:25,APP,Thermal camera switched off
+2026-12-09T16:05:25,APP,Thermal camera switched on
+2026-12-09T16:05:52,NODE,Bed sensor board went offline
+2026-12-09T16:05:56,NODE,Bed sensor board connected
+2026-12-09T16:06:11,NODE,Bed sensor board went offline
+2026-12-09T16:06:23,NODE,Bed sensor board connected
+2026-12-09T16:08:42,APP,Thermal camera switched off
+2026-12-09T16:08:47,APP,Thermal camera switched on
+2026-12-09T16:11:54,APP,Phone tracking switched on
+2026-12-09T16:11:55,APP,Garmin bedtime switched on
+2026-12-09T16:15:38,NODE,Bed sensor board went offline
+2026-12-09T16:15:45,NODE,Bed sensor board connected
+2026-12-09T16:17:45,NODE,Bed sensor board went offline
+2026-12-09T16:17:49,NODE,Bed sensor board connected
+2026-12-09T16:20:59,APP,Sleep automation switched on
+2026-12-09T16:21:27,NODE,Bed sensor board went offline
+2026-12-09T16:21:31,NODE,Bed sensor board connected
+2026-12-09T16:30:01,APP,Thermal camera switched off
+2026-12-09T16:30:57,APP,Light set to 63% by hand
+2026-12-09T16:30:58,APP,Light set to 58% by hand
+2026-12-09T16:31:00,APP,Light set to 61% by hand
+2026-12-09T16:31:00,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T16:31:01,APP,Automatic brightness switched on
+2026-12-09T16:31:02,APP,Automatic brightness back on: sensing resumed
+2026-12-09T16:42:02,NODE,Lamp board went offline
+2026-12-09T16:42:02,NODE,Lamp board connected
+2026-12-09T16:42:27,NODE,Lamp board went offline
+2026-12-09T16:52:14,NODE,Lamp board connected
+2026-12-09T16:52:38,NODE,Bed sensor board went offline
+2026-12-09T16:52:40,NODE,Lamp board went offline
+2026-12-09T16:52:43,APP,Light set to 0% by hand
+2026-12-09T16:52:49,NODE,Lamp board connected
+2026-12-09T16:52:51,APP,Light set to 0% by hand
+2026-12-09T16:52:53,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T16:53:12,NODE,Lamp board went offline
+2026-12-09T16:53:12,NODE,Lamp board connected
+2026-12-09T16:53:25,APP,Light set to 86% by hand
+2026-12-09T16:55:10,APP,Light set to 0% by hand
+2026-12-09T16:55:38,APP,Light set to 100% by hand
+2026-12-09T16:58:16,NODE,Bed sensor board connected
+2026-12-09T16:58:57,APP,Light set to 100% by hand
+2026-12-09T17:00:54,APP,Automatic brightness switched on
+2026-12-09T17:00:57,APP,Automatic brightness back on: sensing resumed
+2026-12-09T17:05:54,APP,Light set to 0% by hand
+2026-12-09T17:05:55,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T17:06:01,APP,Light set to 41% by hand
+2026-12-09T17:19:02,APP,Automatic brightness back on: sensing resumed
+2026-12-09T17:19:04,NODE,Lamp board went offline
+2026-12-09T17:21:15,NODE,Lamp board connected
+2026-12-09T17:21:17,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T17:23:50,APP,Light set to 0% by hand
+2026-12-09T17:24:22,APP,Light set to 100% by hand
+2026-12-09T17:44:44,NODE,Lamp board went offline
+2026-12-09T17:44:44,NODE,Lamp board connected
+2026-12-09T17:50:35,APP,Light set to 0% by hand
+2026-12-09T17:50:46,APP,Light set to 87% by hand
+2026-12-09T17:50:49,APP,Light set to 75% by hand
+2026-12-09T17:50:51,APP,Light set to 53% by hand
+2026-12-09T17:50:53,APP,Light set to 0% by hand
+2026-12-09T17:50:59,APP,Light set to 11% by hand
+2026-12-09T17:51:05,APP,Light set to 0% by hand
+2026-12-09T17:51:10,APP,Light set to 5% by hand
+2026-12-09T17:51:12,APP,Light set to 4% by hand
+2026-12-09T17:51:23,APP,Light set to 9% by hand
+2026-12-09T17:51:25,APP,Light set to 4% by hand
+2026-12-09T17:51:29,APP,Light set to 0% by hand
+2026-12-09T17:52:24,APP,Light set to 20% by hand
+2026-12-09T17:52:26,APP,Light set to 0% by hand
+2026-12-09T17:52:37,APP,Light set to 33% by hand
+2026-12-09T17:52:42,APP,Light set to 100% by hand
+2026-12-09T17:52:43,APP,Automatic brightness switched on
+2026-12-09T17:52:44,APP,Automatic brightness back on: sensing resumed
+2026-12-09T17:54:22,APP,Light set to 63% by hand
+2026-12-09T17:54:23,APP,Automatic brightness switched on
+2026-12-09T17:54:32,APP,Thermal camera switched on
+2026-12-09T18:05:28,NODE,Lamp board went offline
+2026-12-09T18:05:29,NODE,Lamp board connected
+2026-12-09T18:05:44,APP,Light set to 0% by hand
+2026-12-09T18:05:46,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T18:11:04,APP,Automatic brightness switched on
+2026-12-09T18:11:07,APP,Automatic brightness back on: sensing resumed
+2026-12-09T18:11:13,APP,Light set to 84% by hand
+2026-12-09T18:11:15,APP,Automatic brightness switched on
+2026-12-09T18:11:15,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T18:11:17,APP,Automatic brightness back on: sensing resumed
+2026-12-09T18:18:28,NODE,Lamp board went offline
+2026-12-09T18:18:40,NODE,Lamp board connected
+2026-12-09T18:19:11,NODE,Lamp board went offline
+2026-12-09T18:19:11,NODE,Lamp board connected
+2026-12-09T18:19:27,APP,Light set to 100% by hand
+2026-12-09T18:19:31,APP,Light set to 100% by hand
+2026-12-09T18:19:32,APP,Light set to 67% by hand
+2026-12-09T18:19:33,APP,Light set to 100% by hand
+2026-12-09T18:19:35,NODE,Lamp board went offline
+2026-12-09T18:19:39,APP,Light set to 100% by hand
+2026-12-09T18:19:43,APP,Light set to 60% by hand
+2026-12-09T18:19:43,APP,Light set to 59% by hand
+2026-12-09T18:19:44,APP,Light set to 59% by hand
+2026-12-09T18:19:46,NODE,Lamp board connected
+2026-12-09T18:19:53,APP,Light set to 100% by hand
+2026-12-09T18:19:56,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T18:20:04,NODE,Lamp board went offline
+2026-12-09T18:20:06,APP,Light set to 100% by hand
+2026-12-09T18:20:15,APP,Light set to 63% by hand
+2026-12-09T18:20:16,APP,Light set to 59% by hand
+2026-12-09T18:20:16,APP,Light set to 60% by hand
+2026-12-09T18:20:18,APP,Automatic brightness back on: sensing resumed
+2026-12-09T18:20:40,APP,Light set to 61% by hand
+2026-12-09T18:20:41,APP,Light set to 100% by hand
+2026-12-09T18:20:58,NODE,Lamp board connected
+2026-12-09T18:20:59,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T18:21:20,NODE,Lamp board went offline
+2026-12-09T18:21:20,NODE,Lamp board connected
+2026-12-09T18:21:43,APP,Automatic brightness switched on
+2026-12-09T18:21:44,APP,Automatic brightness back on: sensing resumed
+2026-12-09T18:28:38,APP,Light set to 100% by hand
+2026-12-09T18:28:40,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T18:30:31,APP,Automatic brightness switched on
+2026-12-09T18:30:32,APP,Automatic brightness back on: sensing resumed
+2026-12-09T19:00:32,WIND_DOWN,in bed before bedtime
+2026-12-09T19:02:06,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T19:02:07,APP,Light set to 3% by hand
+2026-12-09T19:02:20,APP,Light set to 11% by hand
+2026-12-09T19:02:31,APP,Light set to 0% by hand
+2026-12-09T19:15:55,APP,Light set to 96% by hand
+2026-12-09T19:16:04,APP,Light set to 11% by hand
+2026-12-09T19:16:55,APP,Light set to 6% by hand
+2026-12-09T19:16:56,APP,Light set to 1% by hand
+2026-12-09T19:16:57,APP,Light set to 0% by hand
+2026-12-09T19:17:06,APP,Light set to 5% by hand
+2026-12-09T19:17:23,APP,Automatic brightness switched on
+2026-12-09T19:17:25,APP,Automatic brightness back on: sensing resumed
+2026-12-09T19:17:32,APP,Light set to 65% by hand
+2026-12-09T19:17:33,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T19:52:57,APP,Automatic brightness switched on
+2026-12-09T19:52:58,APP,Automatic brightness back on: sensing resumed
+2026-12-09T20:22:58,WIND_DOWN,in bed before bedtime
+2026-12-09T20:28:27,APP,Night light switched on
+2026-12-09T20:28:34,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T20:28:34,APP,Light set to 66% by hand
+2026-12-09T20:28:35,APP,Automatic brightness switched on
+2026-12-09T20:28:37,APP,Automatic brightness back on: sensing resumed
+2026-12-09T20:43:22,APP,Radar switched off
+2026-12-09T20:43:23,APP,Radar switched on
+2026-12-09T21:00:48,APP,Light set to 3% by hand
+2026-12-09T21:00:50,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T21:00:51,APP,Automatic brightness switched on
+2026-12-09T21:00:54,APP,Automatic brightness back on: sensing resumed
+2026-12-09T21:01:03,APP,Light set to 4% by hand
+2026-12-09T21:01:05,APP,Light set to 1% by hand
+2026-12-09T21:01:07,APP,"Manual control: radar, camera and phone tracking paused"
+2026-12-09T21:01:10,APP,Automatic brightness switched on
+2026-12-09T21:01:13,APP,Automatic brightness back on: sensing resumed
+2026-12-09T21:02:15,APP,Thermal camera switched off
+2026-12-09T21:02:16,APP,Radar switched off
+2026-12-09T21:02:17,APP,Phone tracking switched off
+2026-12-09T21:02:19,APP,Garmin bedtime switched off
+2026-12-09T21:05:11,APP,Radar switched on
+2026-12-09T21:05:11,APP,Thermal camera switched on
+2026-12-09T21:05:21,APP,Garmin bedtime switched on
+2026-12-09T21:21:35,NODE,Bed sensor board went offline
+2026-12-09T21:21:43,NODE,Bed sensor board connected
+2026-12-09T21:45:50,LIGHTS_OFF,"in bed, lying still, phone put down"
+2026-12-09T21:51:06,NIGHT_LIGHT,got up in the night
+2026-12-09T22:04:10,LIGHTS_OFF,back in bed
+2026-12-09T22:06:32,NIGHT_LIGHT,got up in the night
+2026-12-09T22:10:15,LIGHTS_OFF,back in bed
+2026-12-09T22:12:10,NIGHT_LIGHT,got up in the night
+2026-12-09T22:16:13,LIGHTS_OFF,back in bed
+2026-12-09T22:18:30,NIGHT_LIGHT,got up in the night
+2026-12-09T22:23:34,LIGHTS_OFF,back in bed
+2026-12-09T22:25:48,NIGHT_LIGHT,got up in the night
+2026-12-09T22:30:07,LIGHTS_OFF,back in bed
+2026-12-09T22:32:49,NIGHT_LIGHT,got up in the night
+2026-12-09T22:33:57,LIGHTS_OFF,back in bed
+2026-12-09T22:34:41,NIGHT_LIGHT,got up in the night
+2026-12-09T22:40:50,LIGHTS_OFF,back in bed
+2026-12-09T22:41:22,NIGHT_LIGHT,got up in the night
+2026-12-09T22:42:23,LIGHTS_OFF,back in bed
+2026-12-09T22:47:21,NIGHT_LIGHT,got up in the night
+2026-12-09T22:48:29,LIGHTS_OFF,back in bed
+2026-12-09T22:52:53,NIGHT_LIGHT,got up in the night
+2026-12-09T22:54:01,LIGHTS_OFF,back in bed
+2026-12-09T23:02:59,NIGHT_LIGHT,got up in the night
+2026-12-09T23:04:01,LIGHTS_OFF,back in bed
+2026-12-09T23:07:19,NIGHT_LIGHT,got up in the night
+2026-12-09T23:09:01,LIGHTS_OFF,back in bed
+2026-12-09T23:15:16,NIGHT_LIGHT,got up in the night
+2026-12-09T23:16:55,LIGHTS_OFF,back in bed
+2026-12-09T23:17:11,NIGHT_LIGHT,got up in the night
+2026-12-09T23:19:59,LIGHTS_OFF,back in bed
+2026-12-09T23:22:43,NIGHT_LIGHT,got up in the night
+2026-12-09T23:24:19,LIGHTS_OFF,back in bed
+2026-12-09T23:26:30,NIGHT_LIGHT,got up in the night
+2026-12-09T23:27:31,LIGHTS_OFF,back in bed
+2026-12-09T23:30:16,NIGHT_LIGHT,got up in the night
+2026-12-09T23:32:11,LIGHTS_OFF,back in bed
+2026-12-09T23:36:58,NIGHT_LIGHT,got up in the night
+2026-12-09T23:40:17,LIGHTS_OFF,back in bed
+2026-12-10T00:01:17,NIGHT_LIGHT,got up in the night
+2026-12-10T00:02:26,LIGHTS_OFF,back in bed
+2026-12-10T00:02:48,NIGHT_LIGHT,got up in the night
+2026-12-10T00:03:51,LIGHTS_OFF,back in bed
+2026-12-10T00:34:11,NIGHT_LIGHT,got up in the night
+2026-12-10T00:35:37,LIGHTS_OFF,back in bed
+2026-12-10T01:03:40,NIGHT_LIGHT,got up in the night
+2026-12-10T01:06:22,LIGHTS_OFF,back in bed
+2026-12-10T01:08:45,NIGHT_LIGHT,got up in the night
+2026-12-10T01:09:55,LIGHTS_OFF,back in bed
+2026-12-10T01:22:26,NIGHT_LIGHT,got up in the night
+2026-12-10T01:23:34,LIGHTS_OFF,back in bed
+2026-12-10T01:27:09,NIGHT_LIGHT,got up in the night
+2026-12-10T01:28:57,LIGHTS_OFF,back in bed
+2026-12-10T01:42:09,NIGHT_LIGHT,got up in the night
+2026-12-10T01:44:03,LIGHTS_OFF,back in bed
+2026-12-10T01:49:05,NIGHT_LIGHT,got up in the night
+2026-12-10T01:50:16,LIGHTS_OFF,back in bed
+2026-12-10T01:51:55,NIGHT_LIGHT,got up in the night
+2026-12-10T01:53:32,LIGHTS_OFF,back in bed
+2026-12-10T01:56:41,NIGHT_LIGHT,got up in the night
+2026-12-10T02:00:01,LIGHTS_OFF,back in bed
+2026-12-10T02:03:16,NIGHT_LIGHT,got up in the night
+2026-12-10T02:10:37,LIGHTS_OFF,back in bed
+2026-12-10T02:15:56,NIGHT_LIGHT,got up in the night
+2026-12-10T02:20:46,LIGHTS_OFF,back in bed
+2026-12-10T02:29:52,NODE,Bed sensor board went offline
+2026-12-10T02:29:55,NODE,Bed sensor board connected
+2026-12-10T02:33:26,NIGHT_LIGHT,got up in the night
+2026-12-10T02:34:36,LIGHTS_OFF,back in bed
+2026-12-10T02:45:42,NIGHT_LIGHT,got up in the night
+2026-12-10T02:46:55,LIGHTS_OFF,back in bed
+2026-12-10T02:54:28,NODE,Bed sensor board went offline
+2026-12-10T06:00:00,AWAKE,wake time reached
+2026-12-10T09:02:12,NODE,Bed sensor board connected
+2026-12-10T11:28:28,APP,"Schedule saved: bedtime 00:30, wake 10:00"
+2026-12-10T11:48:33,NODE,Bed sensor board went offline
+2026-12-10T11:48:49,NODE,Bed sensor board connected

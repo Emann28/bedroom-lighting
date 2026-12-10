@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1330">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Bedroom dashboard</title>
+<style>
+/* Dark theme. The colour of the sky band at the top shows the lamp phase.
+   The chart colours have sufficient contrast against --surface. */
+:root{
+  color-scheme: dark;
+  --page:#0e1330; --surface:#151b38; --surface-2:#1d2548; --line:#2a3360; --axis:#3a4475;
+  --text:#eef0fa; --muted:#9aa3c7; --lamp:#ffb54a; --good:#0aac23;
+  --s-awake:#338ced; --s-wind:#e76624; --s-off:#00a888; --s-night:#d28e05;
+  --st-deep:#338ced; --st-light:#00a888; --st-rem:#9887ef; --st-awake:#d28e05;
+  --bed:#338ced; --desk:#e76624; --short:#eb6263; --bbc:#00a888;
+  --cam-lying:#c9cee6; --cam-sitting:#6c7499;
+  --round: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{background:var(--page)}
+body{margin:0;color:var(--text);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--round);font-weight:650;margin:0}
+h2{font-size:20px;line-height:1.3}
+h3{font-size:16px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+
+/* ---------- sky ---------- */
+.sky{background:linear-gradient(180deg,var(--sky-top),var(--sky-bottom) 85%,var(--page));
+  transition:--sky-top 2s,--sky-bottom 2s;padding:max(28px,env(safe-area-inset-top)) 20px 56px}
+@property --sky-top{syntax:'<color>';inherits:true;initial-value:#0b1029}
+@property --sky-bottom{syntax:'<color>';inherits:true;initial-value:#121a3d}
+.sky[data-sky=day]{--sky-top:#2f5e9c;--sky-bottom:#1b3766}
+.sky[data-sky=evening]{--sky-top:#463a7e;--sky-bottom:#1d2552}
+.sky[data-sky=dusk]{--sky-top:#7a3f62;--sky-bottom:#2a1f4d}
+.sky[data-sky=night]{--sky-top:#0b1029;--sky-bottom:#121a3d}
+.sky[data-sky=nightlight]{--sky-top:#3a2a1c;--sky-bottom:#151530}
+.sky[data-sky=dawn]{--sky-top:#a5604a;--sky-bottom:#2c2f5c}
+.sky-inner{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.topbar{max-width:1080px;margin:0 auto 28px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.topbar a{color:var(--text);opacity:.85;text-decoration:none;font-weight:600}
+.topbar a:hover{opacity:1;text-decoration:underline}
+#clock{color:rgba(238,240,250,.8)}
+#headline{font-size:clamp(40px,7vw,64px);line-height:1.05;letter-spacing:-.01em;margin-bottom:14px}
+#story{font-size:19px;max-width:34em;color:rgba(238,240,250,.92)}
+#next{margin-top:10px;color:rgba(238,240,250,.72)}
+.thermal{margin:0;text-align:center}
+#thermal{width:180px;height:240px;border-radius:14px;display:block;background:#000;image-rendering:auto;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px -20px var(--glow,transparent)}
+.thermal figcaption{margin-top:10px;font-size:14px;color:rgba(238,240,250,.8)}
+#irLabel{display:block;font-family:var(--round);font-size:18px;font-weight:650;color:var(--text)}
+.scale{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.scale i{width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,#000004,#420a68,#932667,#dd513a,#fca50a,#fcffa4)}
+@media (max-width:720px){.sky-inner{grid-template-columns:1fr}.thermal{justify-self:start;display:flex;gap:16px;align-items:center;text-align:left}
+  #thermal{width:120px;height:160px}.scale{justify-content:flex-start}}
+
+/* ---------- layout ---------- */
+main{max-width:1080px;margin:-28px auto 0;padding:0 20px 60px;display:grid;gap:20px}
+.panel{background:var(--surface);border-radius:18px;padding:22px}
+.panel > header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+
+/* right-now figures: one panel, columns split by hairlines */
+.figures{display:grid;grid-template-columns:repeat(6,1fr)}
+.fig{padding:2px 16px;border-left:1px solid var(--line);min-width:0}
+.fig:first-child{border-left:0;padding-left:0}
+.fig .k{font-size:14px;color:var(--muted)}
+.fig .v{font-family:var(--round);font-size:30px;font-weight:650;line-height:1.2;white-space:nowrap}
+.fig .v small{font-size:15px;font-weight:500;color:var(--muted)}
+.fig .h{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){.figures{grid-template-columns:repeat(3,1fr);row-gap:18px}.fig:nth-child(4){border-left:0;padding-left:0}}
+@media (max-width:480px){.figures{grid-template-columns:repeat(2,1fr)}.fig:nth-child(odd){border-left:0;padding-left:0}.fig:nth-child(4){border-left:1px solid var(--line);padding-left:16px}}
+
+/* lights-off checks */
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media (max-width:720px){.checks{grid-template-columns:1fr}}
+.check .t{display:flex;align-items:center;gap:8px;font-weight:600}
+.tick{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
+  background:var(--surface-2);color:var(--muted);flex:none}
+.tick.ok{background:var(--good);color:#fff}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);margin:10px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--muted);transition:width .6s}
+.bar i.ok{background:var(--good)}
+.check p{font-size:14px;color:var(--muted)}
+
+/* legends */
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend i.line{height:2px;width:14px;border-radius:1px}
+
+/* 12-hour graph */
+#graphWrap{position:relative}
+#graph{display:block;width:100%;height:auto;touch-action:pan-y}
+#graph text{fill:var(--muted);font-size:12px;font-family:var(--sans)}
+#graph .rowlabel{fill:var(--text);font-size:13px;font-weight:600}
+#tip{position:absolute;top:0;pointer-events:none;background:#0b1029;border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:13px;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;z-index:2}
+#tip b{font-family:var(--round)}
+#tip .r{display:flex;justify-content:space-between;gap:14px}
+#tip .r span:first-child{color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+#tip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+th{color:var(--muted);font-weight:500}
+.tablewrap{overflow-x:auto}
+
+/* radar */
+#radar{display:block;width:100%;height:auto;max-height:360px}
+#radar text{fill:var(--muted);font-size:11px}
+
+/* change log */
+#log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
+#log li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+#log li:first-child{border-top:0}
+#log time{color:var(--muted);font-variant-numeric:tabular-nums}
+#log .who{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+#log .who i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}
+#log p{color:var(--muted)}
+
+/* insights */
+.insight{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+@media (max-width:720px){.insight{grid-template-columns:1fr}}
+.tonight .v{font-family:var(--round);font-size:44px;font-weight:650;line-height:1.1}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+@media (max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metrics .k{font-size:13px;color:var(--muted)}
+.metrics .v{font-family:var(--round);font-size:22px;font-weight:650}
+.metrics .h{font-size:12px;color:var(--muted)}
+.stages{display:flex;gap:2px;height:14px;margin:10px 0 8px}
+.stages span{border-radius:3px;min-width:2px}
+ul.tips{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+ul.tips li{margin:4px 0}
+#insights{cursor:pointer}
+#insights.open{cursor:auto}
+.metrics button{all:unset;cursor:pointer;border-radius:10px;padding:6px 8px;margin:-6px -8px}
+.metrics button:hover{background:var(--surface-2)}
+.metrics button:focus-visible{outline:2px solid var(--lamp)}
+.linkbtn{background:none;border:0;color:var(--lamp);cursor:pointer;padding:0;font-size:14px}
+#trends{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.range{display:flex;gap:6px;margin-bottom:8px}
+.range button{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer}
+.range button[aria-pressed=true]{color:var(--text);border-color:var(--text)}
+.trend{margin-top:22px;position:relative}
+.trend h3{margin-bottom:2px}
+.trend .sub{font-size:13px;color:var(--muted);margin-bottom:6px}
+.trend svg{display:block;width:100%;height:auto}
+.trend svg text{fill:var(--muted);font-size:12px;font-family:var(--sans)}
+.trend .tip{position:absolute;pointer-events:none;background:#0b1029;border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;font-size:13px;min-width:150px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;z-index:2}
+.trend .tip .r{display:flex;justify-content:space-between;gap:14px}
+.trend .tip .r span:first-child{color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.trend .tip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* setup */
+.feat{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.feat span{background:var(--surface-2);border-radius:999px;padding:5px 12px;font-size:14px}
+.feat span.on::before{content:"✓ ";color:var(--good);font-weight:700}
+.feat span.off{color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:default}
+
+#login{max-width:420px;margin:40px auto}
+#login input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--page);color:var(--text);margin:8px 0 12px}
+#offline{background:#b4532f;color:#fff;border-radius:12px;padding:10px 14px}
+@media (prefers-reduced-motion:reduce){.sky,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="sky" id="sky" data-sky="night">
+  <div class="topbar">
+    <span id="clock">Connecting…</span>
+    <a href="index.html">Lamp controls</a>
+  </div>
+  <div class="sky-inner">
+    <div>
+      <h1 id="headline">Bedroom</h1>
+      <p id="story">Waiting for the first readings from your boards.</p>
+      <p id="next"></p>
+    </div>
+    <figure class="thermal" id="thermalFig">
+      <canvas id="thermal" width="24" height="32" role="img" aria-label="Thermal image of the bed"></canvas>
+      <figcaption>
+        <span id="irLabel">No camera image yet</span>
+        <span id="irConf">What the bed camera sees</span>
+        <span class="scale" aria-hidden="true"><span id="tMin">–</span><i></i><span id="tMax">–</span></span>
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <div id="offline" hidden>Can't reach the server. The page keeps trying every few seconds.</div>
+  <section id="login" class="panel" hidden>
+    <h2>Sign in</h2>
+    <form id="loginForm"><label class="small muted" for="token">App token (APP_TOKEN in the server's .env file)</label>
+      <input type="password" id="token" autocomplete="current-password" required>
+      <button class="btn">Sign in</button></form>
+  </section>
+
+  <div id="dash" hidden style="display:grid;gap:20px">
+  <section class="panel" aria-label="Right now">
+    <div class="figures">
+      <div class="fig"><div class="k">Room light</div><div class="v" id="fLux">–</div><div class="h" id="fLuxH"></div></div>
+      <div class="fig"><div class="k">Lamp</div><div class="v" id="fLamp">–</div><div class="h" id="fLampH"></div></div>
+      <div class="fig"><div class="k">People</div><div class="v" id="fPeople">–</div><div class="h" id="fPeopleH"></div></div>
+      <div class="fig"><div class="k">Phone</div><div class="v" id="fPhone">–</div><div class="h" id="fPhoneH"></div></div>
+      <div class="fig"><div class="k">Sun</div><div class="v" id="fSun">–</div><div class="h" id="fSunH"></div></div>
+      <div class="fig"><div class="k">Boards</div><div class="v" id="fBoards">–</div><div class="h" id="fBoardsH"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="checksPanel">
+    <header><h2>Before the lights go off</h2><p class="small muted" id="checksNote"></p></header>
+    <div class="checks">
+      <div class="check"><div class="t"><span class="tick" id="cTime">✓</span>It's bedtime</div>
+        <div class="bar"><i id="cTimeBar"></i></div><p id="cTimeTxt"></p></div>
+      <div class="check"><div class="t"><span class="tick" id="cPosture">✓</span>You're lying still</div>
+        <div class="bar"><i id="cPostureBar"></i></div><p id="cPostureTxt"></p></div>
+      <div class="check"><div class="t"><span class="tick" id="cPhone">✓</span>Your phone is put down</div>
+        <div class="bar"><i id="cPhoneBar"></i></div><p id="cPhoneTxt"></p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header><h2 id="graphTitle">The last 12 hours</h2>
+      <div class="range" role="group" aria-label="Time span">
+        <button data-h="12" aria-pressed="true">12 hours</button><button data-h="24" aria-pressed="false">24 hours</button><button data-h="72" aria-pressed="false">3 days</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--s-awake)"></i>Awake</span>
+        <span><i style="background:var(--s-wind)"></i>Winding down</span>
+        <span><i style="background:var(--s-off)"></i>Lights off</span>
+        <span><i style="background:var(--s-night)"></i>Night light</span>
+        <span><i style="background:var(--cam-lying)"></i>Lying</span>
+        <span><i style="background:var(--cam-sitting)"></i>Sitting up</span>
+        <span><i class="line" style="background:var(--text)"></i>Room</span>
+        <span><i class="line" style="background:var(--muted)"></i>Target</span>
+        <span><i class="line" style="background:var(--bed)"></i>Phone at bed</span>
+        <span><i class="line" style="background:var(--desk)"></i>Phone at desk</span>
+      </div>
+    </header>
+    <div id="graphWrap">
+      <svg id="graph" tabindex="0" role="img" aria-label="Recent history: system state, camera, room light, lamp, phone signal and people. Use the arrow keys to read values."></svg>
+      <div id="tip" role="status"></div>
+    </div>
+    <details>
+      <summary>Readings as a table</summary>
+      <div class="tablewrap"><table><thead><tr><th>Time</th><th>System</th><th>Camera</th><th>Room lx</th><th>Target lx</th>
+        <th>Lamp %</th><th>People</th><th>Phone at bed dBm</th><th>Phone at desk dBm</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </details>
+  </section>
+
+  <div class="two">
+    <section class="panel" id="radarPanel">
+      <header><h2>The room from above</h2><p class="small muted" id="radarNote"></p></header>
+      <svg id="radar" viewBox="0 0 360 300" role="img" aria-label="Radar map of the room"></svg>
+      <p class="small muted">The radar is at the bottom edge. The outlined box is your bed; dots are people it can see.</p>
+    </section>
+    <section class="panel">
+      <header><h2>What changed</h2><p class="small muted">Newest first</p></header>
+      <ol id="log"></ol>
+    </section>
+  </div>
+
+  <section class="panel" id="insights">
+    <header><h2>Sleep insights</h2>
+      <div><span class="small muted" id="gMeta"></span> <button class="linkbtn" id="trendBtn" aria-expanded="false" aria-controls="trends">See trends</button></div></header>
+    <div class="insight">
+      <div class="tonight"><div class="muted small">Suggested lights-out tonight</div><div class="v" id="gBed">–</div>
+        <div class="small muted" id="gFade"></div></div>
+      <div>
+        <p id="gSummary"></p>
+        <div class="metrics">
+          <button data-chart="hrv" aria-label="HRV trend"><div class="k">HRV last night</div><div class="v" id="gHrv">–</div><div class="h" id="gHrvH"></div></button>
+          <button data-chart="rhr" aria-label="Resting heart rate trend"><div class="k">Resting heart rate</div><div class="v" id="gRhr">–</div><div class="h" id="gRhrH"></div></button>
+          <button data-chart="bb" aria-label="Body Battery trend"><div class="k">Body Battery</div><div class="v" id="gBb">–</div><div class="h" id="gBbH"></div></button>
+          <button data-chart="debt" aria-label="Sleep debt trend"><div class="k">Sleep debt, 7 nights</div><div class="v" id="gDebt">–</div><div class="h">vs your sleep need</div></button>
+        </div>
+        <div class="small"><b id="gNight">Last night</b></div>
+        <div class="stages" id="gStages" role="img"></div>
+        <div class="legend" id="gLegend"></div>
+        <ul class="tips" id="gTips"></ul>
+      </div>
+    </div>
+    <div id="trends" hidden>
+      <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="range" role="group" aria-label="How many nights">
+          <button data-n="7" aria-pressed="false">7 nights</button><button data-n="14" aria-pressed="false">14 nights</button><button data-n="30" aria-pressed="true">30 nights</button>
+        </div>
+        <button class="linkbtn" id="trendClose">Hide trends</button>
+      </header>
+      <div class="trend" id="t-hrv"><h3>HRV</h3><div class="sub legend"><span><i class="line" style="background:var(--bed)"></i>Last night (ms)</span><span><i class="line" style="background:var(--muted)"></i>7-day average</span></div><svg tabindex="0" role="img"></svg><div class="tip"></div></div>
+      <div class="trend" id="t-rhr"><h3>Resting heart rate</h3><div class="sub legend"><span><i class="line" style="background:var(--bed)"></i>That day (bpm)</span><span><i class="line" style="background:var(--muted)"></i>7-day average</span></div><svg tabindex="0" role="img"></svg><div class="tip"></div></div>
+      <div class="trend" id="t-bb"><h3>Body Battery when you woke</h3><div class="sub">0 to 100. Higher means you recharged more overnight.</div><svg tabindex="0" role="img"></svg><div class="tip"></div></div>
+      <div class="trend" id="t-sleep"><h3>Sleep each night</h3><div class="sub legend"><span><i style="background:var(--st-deep)"></i>Deep</span><span><i style="background:var(--st-light)"></i>Light</span><span><i style="background:var(--st-rem)"></i>REM</span><span><i style="background:var(--st-awake)"></i>Awake</span><span><i class="line" style="background:var(--muted)"></i>Sleep need</span></div><svg tabindex="0" role="img"></svg><div class="tip"></div></div>
+      <div class="trend" id="t-debt"><h3>Sleep against your need</h3><div class="sub legend"><span><i style="background:var(--short)"></i>Short (adds to sleep debt)</span><span><i style="background:var(--bed)"></i>Extra</span></div><svg tabindex="0" role="img"></svg><div class="tip"></div></div>
+      <details><summary>Nights as a table</summary><div class="tablewrap"><table><thead><tr><th>Night</th><th>HRV ms</th><th>7-day HRV</th><th>Resting HR</th><th>Body Battery at wake</th><th>Asleep</th><th>Deep</th><th>REM</th><th>vs need</th></tr></thead><tbody id="nightRows"></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header><h2>Setup</h2><a class="small" style="color:var(--lamp)" href="index.html">Change features in the lamp controls</a></header>
+    <div class="feat" id="features"></div>
+    <h3>Phone calibration</h3>
+    <p class="small muted" style="margin-top:4px">With the screen on, hold the phone in bed as if scrolling and press the first button.
+      Then put it where it charges overnight and press the second. Each takes a minute.</p>
+    <div class="btns"><button class="btn" id="calBed">Phone in bed</button><button class="btn" id="calDesk">Phone on the charger</button></div>
+    <p class="small" id="calResult" style="margin-top:10px"></p>
+  </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const STATES = {AWAKE: ['Awake', '--s-awake'], WIND_DOWN: ['Winding down', '--s-wind'],
+                LIGHTS_OFF: ['Lights off', '--s-off'], NIGHT_LIGHT: ['Night light', '--s-night']};
+const CAMERA = ['Sitting up', 'Lying down', 'Bed empty'];
+const PHONE = {bed: 'In bed', away: 'Put down', unseen: 'Not heard', unknown: '–'};
+const PHASE_SKY = {DAY: 'day', EVENING: 'evening', SUNSET: 'dusk', NIGHT: 'night', SUNRISE: 'dawn'};
+const LOG_WHO = {APP: 'You', NODE: 'Boards', SETUP: 'Setup', GARMIN: 'Garmin'};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = 'http://www.w3.org/2000/svg';
+
+let token = '';
+try { token = localStorage.getItem('token') || ''; } catch (e) {}
+let S = null, H = [], hoverIdx = null, zone = null, HOURS = 12;   // HOURS: graph span; zone: bed zone
+
+// ---------- server ----------
+async function get(path, body) {
+  const r = await fetch('/api/' + path, {method: body ? 'POST' : 'GET', cache: 'no-store',
+    headers: {'Authorization': 'Bearer ' + token, ...(body ? {'Content-Type': 'application/json'} : {})},
+    body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401) { $('login').hidden = false; $('dash').hidden = true; throw new Error('token'); }
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+$('loginForm').onsubmit = e => {
+  e.preventDefault(); token = $('token').value.trim();
+  try { localStorage.setItem('token', token); } catch (err) {}
+  $('login').hidden = true; refresh(); refreshHistory();
+};
+$('calBed').onclick = () => get('phone/calibrate', {spot: 'bed'}).then(render).catch(() => {});
+$('calDesk').onclick = () => get('phone/calibrate', {spot: 'desk'}).then(render).catch(() => {});
+
+async function refresh() {
+  if (!token) { $('login').hidden = false; return; }
+  try {
+    const [s, f] = await Promise.all([get('state'), get('frame')]);
+    $('offline').hidden = true;
+    zone = f.zone || zone;
+    render(s); drawThermal(f);
+  } catch (e) { if (e.message !== 'token') $('offline').hidden = false; }
+}
+async function refreshHistory() {
+  if (!token) return;
+  try { H = await get(`history?hours=${HOURS}`); drawGraph(); fillTable(); } catch (e) {}
+}
+
+// ---------- small helpers ----------
+const hhmm = d => d.toTimeString().slice(0, 5);
+const stamp = d => (HOURS > 24 ? d.toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + hhmm(d);
+const fmtLux = v => v == null ? '–' : (v < 10 ? v.toFixed(1) : Math.round(v).toString());
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const hm = m => m == null ? '–' : (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+function set(id, text) { $(id).textContent = text; }
+function since(s, kind) {
+  const ev = (s.events || []).find(e => e.kind === kind);
+  return ev ? ev.ts.slice(11, 16) : null;
+}
+
+// ---------- the story at the top ----------
+function story(s) {
+  const lamp = s.lamp.data || {}, sch = s.schedule, f = s.features || {}, st = s.engine.state;
+  const at = since(s, st);
+  if (st === 'LIGHTS_OFF') return ['Lights off',
+    `${at ? 'Since ' + at + '. ' : ''}${cap(s.engine.reason)}.`,
+    `The lamp fades back up from ${sch.wake}, your wake-up time.${f.nightLight ? ' If you get up before then, a dim night light comes on.' : ''}`, 'night'];
+  if (st === 'NIGHT_LIGHT') return ['Night light on',
+    `You got up${at ? ' at ' + at : ''}, so the lamp is on low to light your way.`,
+    'It goes off again a minute after you are back in bed and lying still.', 'nightlight'];
+  if (st === 'WIND_DOWN') return ['Winding down',
+    `You went to bed early${at ? ' (' + at + ')' : ''}, so the lamp is dimmed and won't get brighter.`,
+    `It turns off after ${sch.effectiveBed} once you're lying still with your phone put down.`, 'dusk'];
+  if (lamp.empty) return ['Nobody in the room', 'The radar sees an empty room, so the lamp is off.',
+    'It comes back on to where it was when someone walks in.', PHASE_SKY[lamp.phase] || 'night'];
+  if (lamp.auto === false) return ['You have the controls',
+    `The lamp is held at ${Math.round(lamp.manual ?? lamp.lamp ?? 0)}%, set by hand. Radar, camera and phone tracking are paused.`,
+    'Switch automatic brightness back on in the lamp controls to hand back control.', PHASE_SKY[lamp.phase] || 'evening'];
+  const sky = PHASE_SKY[lamp.phase] || 'night';
+  const off = f.automation ? 'once you are lying still with your phone put down' : 'at bedtime';
+  switch (lamp.phase) {
+    case 'DAY': return ['Daylight', `Keeping the room at ${fmtLux(lamp.target)} lux. ${lamp.lamp > 5 ? 'The lamp is topping up the daylight.' : 'Daylight is doing the work; the lamp is resting.'}`,
+      `The sun sets at ${lamp.sunset}; after that the lamp eases down to a softer evening level.`, sky];
+    case 'EVENING': return ['Evening', `The sun set at ${lamp.sunset}. The lamp holds a softer ${fmtLux(lamp.target)} lux.`,
+      `The sunset fade starts ${sch.fade} min before ${sch.effectiveBed}.`, sky];
+    case 'SUNSET': return ['Sunset fade', `Dimming slowly towards ${sch.effectiveBed}. Right now the target is ${fmtLux(lamp.target)} lux.`,
+      `It settles at a dim level and switches off ${off}.`, sky];
+    case 'NIGHT': return ["It's bedtime", f.automation ? 'Waiting for you to settle. The checks below show what is still missing.' : 'Sleep automation is off, so the lamp follows its own schedule.',
+      `The lamp fades back up from ${sch.wake}.`, sky];
+    case 'SUNRISE': return ['Good morning', `Fading up for your ${sch.wake} wake-up.`, `Full daytime brightness in about half an hour.`, sky];
+  }
+  return ['Bedroom', 'Waiting for the lamp board to report in.', '', 'night'];
+}
+
+// ---------- render everything from /api/state ----------
+function render(s) {
+  S = s;
+  $('login').hidden = true; $('dash').hidden = false;
+  const lamp = s.lamp.data || {}, sens = s.sensor.data || {}, g = s.engine.gates || {}, f = s.features || {};
+  const now = new Date();
+  set('clock', now.toLocaleDateString(undefined, {weekday: 'long'}) + ', ' + s.time);
+  const [head, text, next, sky] = story(s);
+  set('headline', head); set('story', text); set('next', next);
+  $('sky').dataset.sky = sky;
+  document.documentElement.style.setProperty('--glow', lamp.lamp > 0 ? `rgba(255,181,74,${0.15 + lamp.lamp / 150})` : 'transparent');
+
+  // manual mode: sensing stops, so show only the light values
+  const manual = !!f.manual;
+  $('thermalFig').hidden = $('checksPanel').hidden = $('radarPanel').hidden = $('insights').hidden = manual;
+  if (!f.camera) $('thermalFig').hidden = true;
+  if (!f.radar) $('radarPanel').hidden = true;
+
+  // figures
+  set('fLux', fmtLux(lamp.lux)); $('fLux').insertAdjacentHTML('beforeend', ' <small>lx</small>');
+  set('fLuxH', lamp.target != null && lamp.auto !== false ? `aiming for ${fmtLux(lamp.target)}` : '');
+  if (manual) set('fLuxH', 'paused');
+  set('fLamp', lamp.lamp == null ? '–' : Math.round(lamp.lamp) + '%');
+  set('fLampH', lamp.angle == null ? '' : `servo at ${lamp.angle}°, ${lamp.auto === false ? 'by hand' : 'automatic'}`);
+  set('fPeople', sens.people ?? '–');
+  set('fPeopleH', manual ? 'paused' : !f.radar ? 'radar off: camera only' : sens.radarOk === 0 ? 'radar not responding: camera only' : (sens.radarN != null ? `radar sees ${sens.radarN}` : ''));
+  set('fPhone', PHONE[s.phone.zone] || '–');
+  set('fPhoneH', manual ? 'paused' : !f.phone ? 'phone tracking off' : s.phone.addr ? `bed ${s.phone.bed}, desk ${s.phone.desk} dBm` : 'no phone heard');
+  set('fSun', lamp.sunset || '–');
+  set('fSunH', 'sunset today');
+  const up = [s.sensor.online, s.lamp.online].filter(Boolean).length;
+  set('fBoards', `${up} of 2`);
+  set('fBoardsH', up === 2 ? 'both online' : (s.sensor.online ? 'lamp board offline' : (s.lamp.online ? 'bed sensor offline' : 'both offline')));
+
+  // checks
+  const tick = (id, ok) => { $(id).className = 'tick' + (ok ? ' ok' : ''); $(id).textContent = ok ? '✓' : ''; };
+  const bar = (id, frac, ok) => { $(id).style.width = Math.round(Math.min(1, frac) * 100) + '%'; $(id).className = ok ? 'ok' : ''; };
+  set('checksNote', !f.automation ? 'Sleep automation is switched off in the lamp controls.'
+    : (g.holdFor ? `Paused for ${Math.ceil(g.holdFor / 60)} more min because you changed the light yourself.` : 'All three must be true.'));
+  tick('cTime', g.time); bar('cTimeBar', g.time ? 1 : 0, g.time);
+  set('cTimeTxt', g.sleepNow ? 'You pressed Sleep now.' : (g.window ? `It's after ${s.schedule.effectiveBed}.` : `Not until ${s.schedule.effectiveBed}.`));
+  tick('cPosture', g.posture); bar('cPostureBar', (g.postureFor || 0) / 240, g.posture);
+  const by = g.cameraOff ? ' (radar only)' : g.radarOff ? ' (camera only)' : '';
+  set('cPostureTxt', !g.sensorFresh ? 'No data from the bed sensor.' : g.noBedSensor ? 'Camera and radar are both off, so this can\'t be checked.' :
+    (g.posture ? `Lying still for 4 minutes${by}.` :
+    (g.lying ? `Lying down for ${mmss(g.postureFor)} of 4:00${by}.` : (g.occupied ? (g.cameraOff ? 'In bed, moving.' : 'Sitting up in bed.') : `Nobody in bed${by}.`))));
+  tick('cPhone', g.phone); bar('cPhoneBar', (g.phoneFor || 0) / 60, g.phone);
+  set('cPhoneTxt', g.phoneOff ? 'Phone tracking is switched off, so this check is skipped.' : g.phone ? 'Put down for a minute or more.' : (g.phoneZone === 'bed' ? 'Still in your hand or on the bed.'
+    : (g.phoneFor ? `Put down ${mmss(g.phoneFor)} ago, needs 1:00.` : 'Not known yet.')));
+
+  drawRadar(sens, s);
+  drawLog(s.events || []);
+  drawInsights(s.garmin || {});
+
+  // setup
+  const names = {automation: 'Sleep automation', nightLight: 'Night light', radar: 'Radar', camera: 'Thermal camera', phone: 'Phone tracking', garmin: 'Garmin bedtime'};
+  $('features').replaceChildren(...Object.entries(names).map(([k, n]) => {
+    const el = document.createElement('span'); el.className = f[k] ? 'on' : 'off';
+    el.textContent = n + (f[k] ? '' : ' (off)'); return el; }));
+  const c = s.calibration || {}, r = c.result;
+  $('calBed').disabled = $('calDesk').disabled = !!c.spot;
+  set('calResult', c.spot ? `Listening for your phone (${c.spot === 'bed' ? 'in bed' : 'on the charger'}), ${Math.max(0, Math.round(c.until - Date.now() / 1000))} s left.`
+    : (r ? (r.threshold == null ? r.warning : `Calibrated: bed and charger are ${r.separation} dB apart. ${r.warning || 'That is enough to tell them apart.'}`) : 'Not calibrated yet.'));
+}
+
+// ---------- thermal image (semantic heat ramp, scale shown) ----------
+const HEAT = [[0, 0, 4], [66, 10, 104], [147, 38, 103], [221, 81, 58], [252, 165, 10], [252, 255, 164]];
+function heat(x) {
+  x = Math.max(0, Math.min(1, x)) * (HEAT.length - 1);
+  const i = Math.min(HEAT.length - 2, Math.floor(x)), t = x - i;
+  return HEAT[i].map((v, k) => Math.round(v + (HEAT[i + 1][k] - v) * t));
+}
+function drawThermal(f) {
+  if (!f || !f.temps) return;
+  const t = f.temps, lo = Math.min(...t), hi = Math.max(...t), c = $('thermal'), ctx = c.getContext('2d');
+  const img = ctx.createImageData(24, 32);
+  t.forEach((v, i) => { const [r, g, b] = heat((v - lo) / (hi - lo || 1)); img.data.set([r, g, b, 255], i * 4); });
+  ctx.putImageData(img, 0, 0);
+  set('tMin', lo.toFixed(0) + '°'); set('tMax', hi.toFixed(0) + '°');
+  const sens = (S && S.sensor.data) || {};
+  if (sens.irS >= 0) {
+    set('irLabel', CAMERA[sens.irS]);
+    set('irConf', `${Math.round(Math.max(...(sens.p || [0])) * 100)}% sure, from the bed camera${f.age > 10 ? ` (${f.age} s old)` : ''}`);
+    $('thermal').setAttribute('aria-label', `Thermal image of the bed: ${CAMERA[sens.irS]}, ${lo.toFixed(0)} to ${hi.toFixed(0)} degrees`);
+  }
+}
+
+// ---------- radar map ----------
+function drawRadar(sens, s) {
+  const svg = $('radar'), W = 360, Hh = 300, cx = W / 2, by = Hh - 20, scale = 50;   // 50 px per metre
+  const X = mm => cx + mm / 1000 * scale, Y = mm => by - mm / 1000 * scale;
+  const parts = [];
+  for (let m = 1; m <= 5; m++)
+    parts.push(`<path d="M${cx - m * scale} ${by} A${m * scale} ${m * scale} 0 0 1 ${cx + m * scale} ${by}" fill="none" stroke="${css('--line')}" stroke-width="1"/>`,
+               `<text x="${cx + m * scale + 3}" y="${by - 3}">${m} m</text>`);
+  const z = zone;
+  if (z) parts.push(`<rect x="${X(z[0])}" y="${Y(z[3])}" width="${X(z[1]) - X(z[0])}" height="${Y(z[2]) - Y(z[3])}" rx="6"
+      fill="rgba(255,181,74,.08)" stroke="${css('--lamp')}" stroke-width="1.5"/><text x="${X(z[0]) + 6}" y="${Y(z[3]) + 16}" style="fill:${css('--lamp')}">Bed</text>`);
+  parts.push(`<rect x="${cx - 14}" y="${by}" width="28" height="8" rx="2" fill="${css('--muted')}"/>`);
+  const tg = sens.tg || [];
+  tg.forEach(([x, y, v]) => parts.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="${css('--text')}" stroke="${css('--surface')}" stroke-width="2"/>`
+      + (Math.abs(v) >= 15 ? `<text x="${X(x) + 11}" y="${Y(y) + 4}" style="fill:${css('--text')}">moving</text>` : '')));
+  svg.innerHTML = parts.join('');
+  set('radarNote', !s.sensor.online ? 'Bed sensor offline' : (tg.length ? `${tg.length} ${tg.length === 1 ? 'person' : 'people'} seen` : 'Nobody seen'));
+}
+
+// ---------- change log ----------
+function drawLog(events) {
+  const today = new Date().toISOString().slice(0, 10);
+  $('log').replaceChildren(...events.map(e => {
+    const li = document.createElement('li'), t = document.createElement('time'), body = document.createElement('div');
+    t.dateTime = e.ts; t.textContent = e.ts.slice(0, 10) === today ? e.ts.slice(11, 16) : e.ts.slice(5, 10).replace('-', '/');
+    const who = document.createElement('span'); who.className = 'who';
+    const dot = document.createElement('i');
+    if (STATES[e.kind]) dot.style.background = `var(${STATES[e.kind][1]})`;
+    who.append(dot, STATES[e.kind] ? STATES[e.kind][0] : (LOG_WHO[e.kind] || e.kind));
+    const p = document.createElement('p'); p.textContent = cap(e.detail);
+    body.append(who, p); li.append(t, body); return li;
+  }));
+  if (!events.length) $('log').innerHTML = '<li><span></span><p class="muted">Nothing yet. Changes appear here as they happen.</p></li>';
+}
+
+// ---------- Garmin ----------
+function drawInsights(gm) {
+  const rec = gm.rec || {}, m = rec.metrics || {}, n = rec.lastNight;
+  set('gBed', rec.bedtime || '–');
+  set('gFade', rec.windDownStart ? `Dimming starts ${rec.windDownStart}` + (rec.shiftMin ? `, ${rec.shiftMin} min earlier than usual` : '') : '');
+  set('gSummary', rec.summary || 'No Garmin data yet.');
+  set('gHrv', m.hrv_last_night != null ? m.hrv_last_night + ' ms' : '–'); set('gHrvH', m.hrv_weekly_avg ? `7-day average ${m.hrv_weekly_avg}` : '');
+  set('gRhr', m.rhr != null ? m.rhr + ' bpm' : '–'); set('gRhrH', m.rhr_7d ? `7-day average ${m.rhr_7d}` : '');
+  set('gBb', m.bb_latest ?? '–'); set('gBbH', m.bb_wake != null ? `${m.bb_wake} when you woke` : '');
+  set('gDebt', rec.sleepDebtMin == null ? '–' : hm(rec.sleepDebtMin));
+  set('gMeta', gm.error ? `Garmin: ${gm.error}` : (gm.at ? `Garmin data from ${rec.dataDate || '–'}` : ''));
+  $('gStages').replaceChildren(); $('gLegend').replaceChildren();
+  set('gNight', n ? `Last night: ${hm(n.total)} asleep, about ${n.cycles} cycles` : 'Last night: no sleep data');
+  if (n) {
+    const total = n.deep + n.light + n.rem + n.awake || 1;
+    [['deep', 'Deep'], ['light', 'Light'], ['rem', 'REM'], ['awake', 'Awake']].forEach(([k, name]) => {
+      const seg = document.createElement('span'); seg.style.cssText = `flex:${n[k] / total};background:var(--st-${k})`;
+      seg.title = `${name}: ${hm(n[k])}`; $('gStages').appendChild(seg);
+      const l = document.createElement('span'); const i = document.createElement('i'); i.style.background = `var(--st-${k})`;
+      l.append(i, `${name} ${hm(n[k])}`); $('gLegend').appendChild(l);
+    });
+    $('gStages').setAttribute('aria-label', `Sleep stages: deep ${hm(n.deep)}, light ${hm(n.light)}, REM ${hm(n.rem)}, awake ${hm(n.awake)}`);
+  }
+  $('gTips').replaceChildren(...(rec.tips || []).map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+}
+
+// ---------- 12-hour graph: one SVG, shared time axis, one crosshair ----------
+const ROWS = [
+  {key: 'state', label: 'System', h: 16, strip: v => STATES[v] && css(STATES[v][1])},
+  {key: 'irS', label: 'Camera', h: 16, strip: v => v === 1 ? css('--cam-lying') : (v === 0 ? css('--cam-sitting') : null)},
+  {label: 'Room light (lx)', h: 100, lines: [['lux', '--text'], ['target', '--muted']], min: 0},
+  {label: 'Lamp (%)', h: 56, lines: [['lamp', '--lamp']], min: 0, max: 100},
+  {label: 'Phone signal (dBm)', h: 80, lines: [['bed', '--bed'], ['desk', '--desk']], min: -100, max: -30},
+  {label: 'People', h: 40, lines: [['people', '--text']], min: 0, max: 4, step: true},
+];
+let G = null;   // geometry of the last draw, for the crosshair
+
+function drawGraph() {
+  const svg = $('graph'), W = Math.max(320, $('graphWrap').clientWidth), L = 8, R = 44, top = 4;
+  if (!H.length) { svg.setAttribute('viewBox', `0 0 ${W} 60`); svg.innerHTML = `<text x="${W / 2}" y="34" text-anchor="middle">History appears here after the first few minutes.</text>`; return; }
+  const t1 = Date.now() / 1000, t0 = t1 - HOURS * 3600, X = t => L + (t - t0) / (t1 - t0) * (W - L - R);
+  const out = [], grid = css('--line'), axis = css('--axis');
+  let y = top;
+  G = {X, t0, t1, L, R, W, rows: []};
+  for (const row of ROWS) {
+    y += 18;
+    out.push(`<text class="rowlabel" x="${L}" y="${y - 5}">${row.label}</text>`);
+    if (row.strip) {
+      for (let i = 0; i < H.length; i++) {
+        const c = row.strip(H[i][row.key]); if (!c) continue;
+        const xa = X(H[i].t);
+        while (i + 1 < H.length && H[i + 1].t - H[i].t < 90 && row.strip(H[i + 1][row.key]) === c) i++;   // one rect per run
+        const xb = i + 1 < H.length && H[i + 1].t - H[i].t < 90 ? X(H[i + 1].t) : X(H[i].t) + 2;
+        out.push(`<rect x="${xa.toFixed(1)}" y="${y}" width="${Math.max(1, xb - xa - 0.5).toFixed(1)}" height="${row.h}" fill="${c}"/>`);
+      }
+    } else {
+      const vals = H.flatMap(p => row.lines.map(([k]) => p[k])).filter(v => v != null);
+      const lo = row.min ?? Math.min(...vals), hi = row.max ?? Math.max(10, ...vals) * 1.1;
+      const Y = v => y + row.h - (v - lo) / (hi - lo || 1) * row.h;
+      out.push(`<line x1="${L}" x2="${W - R}" y1="${y + row.h}" y2="${y + row.h}" stroke="${axis}"/>`,
+               `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${grid}"/>`,
+               `<text x="${W - R + 6}" y="${y + 4}">${Math.round(hi)}</text>`, `<text x="${W - R + 6}" y="${y + row.h + 4}">${Math.round(lo)}</text>`);
+      for (const [k, color] of row.lines) {
+        let d = '', prev = null;
+        for (const p of H) {
+          if (p[k] == null) { prev = null; continue; }
+          const px = X(p.t).toFixed(1), py = Y(Math.max(lo, Math.min(hi, p[k]))).toFixed(1);
+          d += prev && p.t - prev.t < 90 ? (row.step ? `H${px}V${py}` : `L${px} ${py}`) : `M${px} ${py}`;
+          prev = p;
+        }
+        out.push(`<path d="${d}" fill="none" stroke="${css(color)}" stroke-width="2" stroke-linejoin="round"/>`);
+      }
+      G.rows.push({y, h: row.h});
+    }
+    y += row.h + 10;
+  }
+  const step = (HOURS <= 12 ? 2 : HOURS <= 24 ? 4 : 12) * 3600;              // tick spacing
+  for (let h = Math.ceil(t0 / step) * step; h <= t1; h += step) {
+    out.push(`<text x="${X(h)}" y="${y + 12}" text-anchor="middle">${stamp(new Date(h * 1000))}</text>`);
+  }
+  out.push(`<line id="cross" x1="0" x2="0" y1="${top}" y2="${y}" stroke="${css('--text')}" stroke-width="1" visibility="hidden"/>`);
+  G.bottom = y;
+  svg.setAttribute('viewBox', `0 0 ${W} ${y + 20}`);
+  svg.innerHTML = out.join('');
+  if (hoverIdx != null) showTip(hoverIdx);
+}
+
+function nearest(clientX) {
+  const r = $('graph').getBoundingClientRect(), x = (clientX - r.left) / r.width * G.W;
+  const t = G.t0 + (x - G.L) / (G.W - G.L - G.R) * (G.t1 - G.t0);
+  let best = 0;
+  for (let i = 1; i < H.length; i++) if (Math.abs(H[i].t - t) < Math.abs(H[best].t - t)) best = i;
+  return best;
+}
+function showTip(i) {
+  const p = H[i]; if (!p || !G) return;
+  hoverIdx = i;
+  const x = G.X(p.t), cross = document.getElementById('cross');
+  cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+  const rows = [['System', STATES[p.state] ? STATES[p.state][0] : '–', STATES[p.state] && `var(${STATES[p.state][1]})`],
+    ['Camera', p.irS != null && p.irS >= 0 ? CAMERA[p.irS] : '–'],
+    ['Room', fmtLux(p.lux) + ' lx', 'var(--text)'], ['Target', fmtLux(p.target) + ' lx', 'var(--muted)'],
+    ['Lamp', p.lamp == null ? '–' : Math.round(p.lamp) + '%', 'var(--lamp)'],
+    ['Phone at bed', p.bed == null ? '–' : p.bed + ' dBm', 'var(--bed)'], ['Phone at desk', p.desk == null ? '–' : p.desk + ' dBm', 'var(--desk)'],
+    ['People', p.people ?? '–']];
+  const tip = $('tip');
+  tip.replaceChildren();
+  const b = document.createElement('b'); b.textContent = stamp(new Date(p.t * 1000)); tip.appendChild(b);
+  for (const [k, v, c] of rows) {
+    const r = document.createElement('div'); r.className = 'r';
+    const a = document.createElement('span'); if (c) { const sw = document.createElement('i'); sw.style.background = c; a.appendChild(sw); }
+    a.append(k); const val = document.createElement('span'); val.textContent = v; r.append(a, val); tip.appendChild(r);
+  }
+  tip.style.display = 'block';
+  const r = $('graph').getBoundingClientRect(), px = x / G.W * r.width;
+  tip.style.left = Math.max(0, Math.min(px + 14, r.width - tip.offsetWidth)) + 'px';
+  tip.style.top = '30px';
+}
+function hideTip() { hoverIdx = null; $('tip').style.display = 'none'; const c = document.getElementById('cross'); if (c) c.setAttribute('visibility', 'hidden'); }
+$('graph').addEventListener('pointermove', e => { if (H.length && G) showTip(nearest(e.clientX)); });
+$('graph').addEventListener('pointerleave', hideTip);
+$('graph').addEventListener('blur', hideTip);
+$('graph').addEventListener('keydown', e => {
+  if (!H.length) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    showTip(Math.max(0, Math.min(H.length - 1, (hoverIdx ?? H.length - 1) + (e.key === 'ArrowLeft' ? -1 : 1))));
+  }
+});
+
+function fillTable() {
+  const recent = H.slice(-20).reverse();
+  $('rows').replaceChildren(...recent.map(p => {
+    const tr = document.createElement('tr');
+    [hhmm(new Date(p.t * 1000)), STATES[p.state] ? STATES[p.state][0] : '–', p.irS >= 0 ? CAMERA[p.irS] : '–',
+     fmtLux(p.lux), fmtLux(p.target), p.lamp == null ? '–' : Math.round(p.lamp), p.people ?? '–', p.bed ?? '–', p.desk ?? '–']
+      .forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    return tr;
+  }));
+}
+
+// ---------- Garmin trends (opened from Sleep insights) ----------
+let NIGHTS = [], trendN = 30;
+const dayLabel = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+const TRENDS = {
+  hrv:   {type: 'line', unit: 'ms', series: [['hrv_last_night', 'Last night', '--bed'], ['hrv_weekly_avg', '7-day average', '--muted']]},
+  rhr:   {type: 'line', unit: 'bpm', series: [['rhr', 'That day', '--bed'], ['rhr_7d', '7-day average', '--muted']]},
+  bb:    {type: 'line', unit: '', min: 0, max: 100, series: [['bb_wake', 'At wake', '--bbc']]},
+  sleep: {type: 'stack', unit: 'h', min: 0},
+  debt:  {type: 'diverge', unit: 'min'},
+};
+const minsOf = s => s == null ? null : Math.round(s / 60);
+const needOf = d => d.sleep_need_s || 8 * 3600;
+
+function openTrends(focus) {
+  $('trends').hidden = false; $('insights').classList.add('open');
+  $('trendBtn').setAttribute('aria-expanded', 'true'); $('trendBtn').textContent = 'Trends below';
+  loadTrends().then(() => { if (focus) $('t-' + focus).scrollIntoView({behavior: 'smooth', block: 'center'}); });
+}
+function closeTrends() {
+  $('trends').hidden = true; $('insights').classList.remove('open');
+  $('trendBtn').setAttribute('aria-expanded', 'false'); $('trendBtn').textContent = 'See trends';
+}
+$('insights').addEventListener('click', e => {
+  if ($('insights').classList.contains('open') || e.target.closest('a,summary')) return;
+  const b = e.target.closest('[data-chart]');
+  openTrends(b && b.dataset.chart);
+});
+$('trendBtn').addEventListener('click', e => { e.stopPropagation(); $('trends').hidden ? openTrends() : $('t-hrv').scrollIntoView({behavior: 'smooth'}); });
+document.querySelectorAll('.metrics [data-chart]').forEach(b => b.addEventListener('click', e => {
+  if ($('insights').classList.contains('open')) { e.stopPropagation(); $('t-' + b.dataset.chart).scrollIntoView({behavior: 'smooth', block: 'center'}); }
+}));
+$('trendClose').onclick = e => { e.stopPropagation(); closeTrends(); };
+document.querySelectorAll('.range button[data-h]').forEach(b => b.onclick = () => {
+  HOURS = +b.dataset.h;
+  document.querySelectorAll('.range button[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  set('graphTitle', HOURS > 24 ? 'The last 3 days' : `The last ${HOURS} hours`);
+  hideTip(); refreshHistory();
+});
+document.querySelectorAll('.range button[data-n]').forEach(b => b.onclick = () => {
+  trendN = +b.dataset.n;
+  document.querySelectorAll('.range button[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawTrends();
+});
+
+async function loadTrends() {
+  try { NIGHTS = await get('garmin/days?n=30'); } catch (e) { NIGHTS = []; }
+  drawTrends();
+}
+
+function drawTrends() {
+  const days = NIGHTS.slice(-trendN);
+  for (const [id, spec] of Object.entries(TRENDS)) dayChart($('t-' + id), days, spec);
+  $('nightRows').replaceChildren(...days.slice().reverse().map(d => {
+    const tr = document.createElement('tr');
+    const vs = d.sleep_s ? Math.round((d.sleep_s - needOf(d)) / 60) : null;
+    [dayLabel(d.date), d.hrv_last_night ?? '–', d.hrv_weekly_avg ?? '–', d.rhr ?? '–', d.bb_wake ?? '–',
+     d.sleep_s ? hm(minsOf(d.sleep_s)) : '–', d.deep_s ? hm(minsOf(d.deep_s)) : '–', d.rem_s ? hm(minsOf(d.rem_s)) : '–',
+     vs == null ? '–' : (vs >= 0 ? '+' : '−') + hm(Math.abs(vs))]
+      .forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    return tr;
+  }));
+}
+
+// One chart per metric, one value per night. Crosshair + tooltip on hover/arrow keys.
+function dayChart(box, days, spec) {
+  const svg = box.querySelector('svg'), tip = box.querySelector('.tip');
+  const W = Math.max(300, box.clientWidth || 600), Hc = spec.type === 'line' ? 150 : 170, L = 4, R = spec.type === 'diverge' ? 70 : 46, T = 10, B = 24;
+  if (!days.length) { svg.setAttribute('viewBox', `0 0 ${W} 50`);
+    svg.innerHTML = `<text x="${W / 2}" y="30" text-anchor="middle">No Garmin data yet.</text>`; return; }
+  const band = (W - L - R) / days.length, X = i => L + band * (i + 0.5);
+  // values in chart units
+  const rows = days.map(d => {
+    if (spec.type === 'stack') return ['deep_s', 'light_s', 'rem_s', 'awake_s'].map(k => (d[k] || 0) / 3600);
+    if (spec.type === 'diverge') return d.sleep_s ? Math.round((d.sleep_s - needOf(d)) / 60) : null;
+    return spec.series.map(([k]) => d[k]);
+  });
+  let lo, hi;
+  if (spec.type === 'stack') { lo = 0; hi = Math.max(9, ...rows.map(r => r.reduce((a, b) => a + b, 0)), ...days.map(d => needOf(d) / 3600)); }
+  else if (spec.type === 'diverge') { const m = Math.ceil(Math.max(60, ...rows.filter(v => v != null).map(Math.abs)) / 30) * 30; lo = -m; hi = m; }
+  else { const v = rows.flat().filter(x => x != null); lo = spec.min ?? Math.floor(Math.min(...v) * 0.9); hi = spec.max ?? Math.ceil(Math.max(...v) * 1.08); }
+  if (hi === lo) hi = lo + 1;
+  const Y = v => T + (hi - v) / (hi - lo) * (Hc - T - B);
+  const out = [], grid = css('--line'), axis = css('--axis');
+  for (const v of [lo, (lo + hi) / 2, hi]) {
+    const zero = spec.type === 'diverge' && v === 0;
+    out.push(`<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${zero || v === lo ? axis : grid}"/>`,
+             `<text x="${W - R + 6}" y="${Y(v) + 4}">${spec.type === 'stack' ? Math.round(v) + 'h'
+               : spec.type === 'diverge' ? (v ? (v > 0 ? '+' : '−') + hm(Math.abs(v)) : '0') : Math.round(v)}</text>`);
+  }
+  const every = days.length > 14 ? 7 : (days.length > 7 ? 2 : 1);
+  days.forEach((d, i) => { if ((days.length - 1 - i) % every === 0)
+    out.push(`<text x="${X(i)}" y="${Hc - 6}" text-anchor="middle">${dayLabel(d.date)}</text>`); });
+  const bw = Math.max(3, Math.min(28, band * 0.6));
+  if (spec.type === 'stack') {
+    const cols = ['--st-deep', '--st-light', '--st-rem', '--st-awake'].map(css);
+    rows.forEach((r, i) => { let acc = 0; r.forEach((v, k) => { if (v <= 0) return;
+      const y0 = Y(acc + v), h = Y(acc) - Y(acc + v) - 2;       // 2px surface gap between segments
+      if (h > 0) out.push(`<rect x="${X(i) - bw / 2}" y="${y0}" width="${bw}" height="${h}" rx="2" fill="${cols[k]}"/>`); acc += v; }); });
+    let d = ''; days.forEach((day, i) => { d += `${i ? 'L' : 'M'}${X(i) - band / 2} ${Y(needOf(day) / 3600)}H${X(i) + band / 2}`; });
+    out.push(`<path d="${d}" fill="none" stroke="${css('--muted')}" stroke-width="2"/>`);
+  } else if (spec.type === 'diverge') {
+    rows.forEach((v, i) => { if (v == null) return;
+      const y0 = Y(Math.max(0, v)), h = Math.max(1, Math.abs(Y(v) - Y(0)));
+      out.push(`<rect x="${X(i) - bw / 2}" y="${y0}" width="${bw}" height="${h}" rx="2" fill="${css(v < 0 ? '--short' : '--bed')}"/>`); });
+  } else {
+    spec.series.forEach(([k, , color], si) => {
+      let d = '', prev = false;
+      rows.forEach((r, i) => { if (r[si] == null) { prev = false; return; } d += `${prev ? 'L' : 'M'}${X(i)} ${Y(r[si])}`; prev = true; });
+      out.push(`<path d="${d}" fill="none" stroke="${css(color)}" stroke-width="2" stroke-linejoin="round"/>`);
+    });
+    const last = rows.length - 1 - [...rows].reverse().findIndex(r => r[0] != null);   // label the latest value
+    if (last < rows.length && rows[last][0] != null)
+      out.push(`<circle cx="${X(last)}" cy="${Y(rows[last][0])}" r="4" fill="${css(spec.series[0][2])}" stroke="${css('--surface')}" stroke-width="2"/>`);
+  }
+  out.push(`<line class="x" x1="0" x2="0" y1="${T}" y2="${Hc - B}" stroke="${css('--text')}" visibility="hidden"/>`);
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hc}`);
+  svg.innerHTML = out.join('');
+  svg.setAttribute('aria-label', box.querySelector('h3').textContent + ` over ${days.length} nights. Arrow keys read each night.`);
+
+  let idx = null;
+  const show = i => {
+    idx = i; const d = days[i], cross = svg.querySelector('.x');
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+    const lines = spec.type === 'stack'
+      ? [['Asleep', d.sleep_s ? hm(minsOf(d.sleep_s)) : '–'], ['Deep', hm(minsOf(d.deep_s)), '--st-deep'], ['Light', hm(minsOf(d.light_s)), '--st-light'],
+         ['REM', hm(minsOf(d.rem_s)), '--st-rem'], ['Awake', hm(minsOf(d.awake_s)), '--st-awake'], ['Need', hm(minsOf(needOf(d))), '--muted']]
+      : spec.type === 'diverge'
+      ? [[rows[i] == null ? 'No data' : (rows[i] < 0 ? 'Short by' : 'Extra'), rows[i] == null ? '' : hm(Math.abs(rows[i])), rows[i] < 0 ? '--short' : '--bed']]
+      : spec.series.map(([k, label, c]) => [label, d[k] == null ? '–' : `${d[k]}${spec.unit ? ' ' + spec.unit : ''}`, c]);
+    tip.replaceChildren();
+    const b = document.createElement('b'); b.textContent = dayLabel(d.date); tip.appendChild(b);
+    for (const [k, v, c] of lines) {
+      const r = document.createElement('div'); r.className = 'r'; const a = document.createElement('span');
+      if (c) { const sw = document.createElement('i'); sw.style.background = `var(${c})`; a.appendChild(sw); }
+      a.append(k); const val = document.createElement('span'); val.textContent = v; r.append(a, val); tip.appendChild(r);
+    }
+    tip.style.display = 'block';
+    const w = svg.getBoundingClientRect().width, px = X(i) / W * w;
+    tip.style.left = Math.max(0, Math.min(px + 12, w - tip.offsetWidth)) + 'px';
+    tip.style.top = '40px';
+  };
+  const hide = () => { idx = null; tip.style.display = 'none'; svg.querySelector('.x').setAttribute('visibility', 'hidden'); };
+  svg.onpointermove = e => { const r = svg.getBoundingClientRect(); show(Math.max(0, Math.min(days.length - 1, Math.floor(((e.clientX - r.left) / r.width * W - L) / band)))); };
+  svg.onpointerleave = hide; svg.onblur = hide;
+  svg.onkeydown = e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    show(Math.max(0, Math.min(days.length - 1, (idx ?? days.length - 1) + (e.key === 'ArrowLeft' ? -1 : 1)))); };
+}
+
+window.addEventListener('resize', () => { clearTimeout(window._rs); window._rs = setTimeout(() => { drawGraph(); if (!$('trends').hidden) drawTrends(); }, 150); });
+// if the page is hidden, the graph has width 0. Draw it again when it has a size
+new ResizeObserver(() => { clearTimeout(window._ro); window._ro = setTimeout(drawGraph, 100); }).observe($('graphWrap'));
+refresh(); refreshHistory();
+setInterval(refresh, 2000);
+setInterval(refreshHistory, 30000);
+</script>
+</body>
+</html>

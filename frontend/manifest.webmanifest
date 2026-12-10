@@ -1,0 +1,9 @@
+{
+  "name": "Bedroom",
+  "short_name": "Bedroom",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#15130f",
+  "theme_color": "#e08a2c",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}

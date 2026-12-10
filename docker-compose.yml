@@ -1,0 +1,21 @@
+# docker compose up -d   ->  app on http://<server>:8000, MQTT broker on <server>:1883
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto:/mosquitto/config
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      MQTT_HOST: mosquitto
+      DB_PATH: /data/bedroom.db
+      GARMIN_TOKENS: /data/garminconnect
+      TZ: "GMT0BST,M3.5.0/1,M10.5.0"   # UK incl. BST; works without tzdata in the slim image
+    volumes:
+      - ./data:/data

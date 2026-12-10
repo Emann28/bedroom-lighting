@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e08a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smart Lamp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Smart Lamp</title>
+<style>
+/* The original lamp page (web_page.h), now served by the server */
+:root{
+  --bg:#f5f2ec; --card:#ffffff; --text:#24211c; --muted:#776f63; --line:#e7e1d6;
+  --accent:#e08a2c; --accent-soft:#fbeedb; --warn:#b4532f;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15130f; --card:#1f1c17; --text:#f1ebe0; --muted:#a69d8f; --line:#3a342b;
+    --accent:#f0a24a; --accent-soft:#3a2c1a; --warn:#e07a5a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:24px;margin:0}
+h2{font-size:17px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.pill{background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:13px;
+  padding:6px 12px;border-radius:999px;white-space:nowrap}
+.banner{background:var(--warn);color:#fff;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;gap:2px;min-width:0}
+.label{font-size:12px;color:var(--muted)}
+.value{font-size:15px}
+.value b{font-size:26px;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--muted);min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.dialwrap{display:flex;align-items:center;justify-content:center;gap:8px}
+#dial{width:min(240px,62vw);height:auto;touch-action:none;cursor:pointer;outline:none}
+#dial:focus-visible #knob{stroke:var(--accent);stroke-width:3}
+#track{fill:none;stroke:var(--line);stroke-width:14;stroke-linecap:round}
+#arc{fill:none;stroke:var(--accent);stroke-width:14;stroke-linecap:round}
+#knob{fill:var(--card);stroke:var(--line);stroke-width:2}
+#dot{fill:var(--accent)}
+#dialText{fill:var(--text);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+#dialSub{fill:var(--muted);font-size:12px}
+.step{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:22px;cursor:pointer;flex:none}
+.step:active{background:var(--accent-soft)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;
+  border-top:1px solid var(--line);cursor:pointer}
+.row:first-of-type{border-top:0;padding-top:0}
+.row small{font-size:13px}
+.switch{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;margin:0;
+  background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch:checked{background:var(--accent)}
+.switch:checked::after{transform:translateX(20px)}
+.switch:focus-visible,.step:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.times label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+input[type=time],input[type=password]{font:inherit;font-size:20px;color:var(--text);background:var(--bg);
+  border:1px solid var(--line);border-radius:12px;padding:10px;width:100%}
+.primary,.secondary{width:100%;font:inherit;font-weight:600;border-radius:12px;padding:12px;cursor:pointer}
+.primary{color:#fff;background:var(--accent);border:0}
+.secondary{color:var(--text);background:var(--card);border:1px solid var(--line)}
+.primary:disabled,.secondary:disabled{opacity:.5;cursor:default}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+#dialNote{margin:10px 0 4px;font-size:14px}
+.dash{display:block;text-align:center;color:var(--accent);font-weight:600;text-decoration:none;padding:8px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Smart Lamp</h1>
+      <div id="sub" class="muted small">Connecting…</div>
+    </div>
+    <span id="phase" class="pill">…</span>
+  </header>
+
+  <div id="offline" class="banner" hidden>Can't reach the server. Check it's running and you're online.</div>
+
+  <section id="login" class="card" hidden>
+    <h2>Sign in</h2>
+    <form id="loginForm">
+      <label class="small muted" for="token">App token (APP_TOKEN in the server's .env file)</label>
+      <input type="password" id="token" autocomplete="current-password" required>
+      <button class="primary" style="margin-top:12px">Sign in</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+  <section class="stats" aria-label="Room now">
+    <div class="stat"><span class="label">Room</span>
+      <span class="value"><b id="lux">–</b> lx</span><span class="hint" id="target"></span></div>
+    <div class="stat"><span class="label">People</span>
+      <span class="value"><b id="people">–</b></span><span class="hint" id="peopleHint"></span></div>
+    <div class="stat"><span class="label">Lamp</span>
+      <span class="value"><b id="lamp">–</b>%</span><span class="hint" id="mode"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Light</h2>
+    <div class="dialwrap">
+      <button class="step" id="minus" aria-label="Dimmer">−</button>
+      <svg id="dial" viewBox="0 0 200 200" tabindex="0" role="slider"
+           aria-label="Lamp brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <path id="track"/><path id="arc"/>
+        <circle id="knob" cx="100" cy="100" r="60"/>
+        <circle id="dot" r="6" cx="100" cy="56"/>
+        <text id="dialText" x="100" y="106" text-anchor="middle">0%</text>
+        <text id="dialSub" x="100" y="126" text-anchor="middle">auto</text>
+      </svg>
+      <button class="step" id="plus" aria-label="Brighter">+</button>
+    </div>
+    <p id="dialNote" class="muted center"></p>
+    <label class="row">
+      <span><b>Automatic brightness</b><br>
+        <small class="muted">Follows the light sensor and your sleep schedule</small></span>
+      <input type="checkbox" id="auto" class="switch">
+    </label>
+    <div class="buttons">
+      <button class="secondary" id="sleepNow">Sleep now</button>
+      <button class="secondary" id="awake">I'm awake</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Sleep schedule</h2>
+    <div class="times">
+      <label>Wake up<input type="time" id="wake"></label>
+      <label>Bedtime<input type="time" id="bed"></label>
+    </div>
+    <button id="saveTimes" class="primary" disabled>Save times</button>
+    <p class="muted small" id="schedNote">The lamp fades down over the hour before bedtime and fades back up after you wake.</p>
+  </section>
+
+  <section class="card">
+    <h2>Features</h2>
+    <label class="row">
+      <span><b>Sleep automation</b><br>
+        <small class="muted">Light off once you're lying still with your phone put down</small></span>
+      <input type="checkbox" id="f_automation" class="switch">
+    </label>
+    <label class="row">
+      <span><b>Night light</b><br>
+        <small class="muted">Dim light if you get up in the night</small></span>
+      <input type="checkbox" id="f_nightLight" class="switch">
+    </label>
+    <label class="row">
+      <span><b>Radar</b><br>
+        <small class="muted">Tracks people and the bed. Off: the camera decides alone</small></span>
+      <input type="checkbox" id="f_radar" class="switch">
+    </label>
+    <label class="row">
+      <span><b>Thermal camera</b><br>
+        <small class="muted">Sees whether you're lying down. Off: the radar decides alone</small></span>
+      <input type="checkbox" id="f_camera" class="switch">
+    </label>
+    <label class="row">
+      <span><b>Phone tracking</b><br>
+        <small class="muted">Waits for your phone to be put down. Off: this check is skipped</small></span>
+      <input type="checkbox" id="f_phone" class="switch">
+    </label>
+    <label class="row">
+      <span><b>Garmin bedtime</b><br>
+        <small class="muted">Let your recovery data set tonight's bedtime</small></span>
+      <input type="checkbox" id="f_garmin" class="switch">
+    </label>
+  </section>
+
+  <a class="dash" href="dashboard.html">Open the dashboard</a>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const START = -135, SWEEP = 270, CX = 100, CY = 100, R = 82;
+const STATE = {WIND_DOWN: 'Winding down', LIGHTS_OFF: 'Lights off', NIGHT_LIGHT: 'Night light'};
+const PHASE = {NIGHT: 'Night', SUNRISE: 'Sunrise', DAY: 'Day', EVENING: 'Evening', SUNSET: 'Sunset'};
+const FEATURES = ['automation', 'nightLight', 'radar', 'camera', 'phone', 'garmin'];
+
+let token = '';
+try { token = localStorage.getItem('token') || ''; } catch (e) {}
+const hash = location.hash.match(/token=([^&]+)/);
+if (hash) { token = decodeURIComponent(hash[1]); saveToken(); history.replaceState(null, '', location.pathname); }
+function saveToken() { try { localStorage.setItem('token', token); } catch (e) {} }
+
+let dialVal = 0, dragging = false, lastUserMs = 0, timesDirty = false, sendTimer = null, lastSend = 0, polling = false;
+
+// ---------- dial (0 deg = top, clockwise) ----------
+function pt(deg, r) { const a = deg * Math.PI / 180; return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
+function arcPath(a0, a1, r) {
+  const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), large = (a1 - a0) > 180 ? 1 : 0;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+$('track').setAttribute('d', arcPath(START, START + SWEEP, R));
+function drawDial(v) {
+  dialVal = Math.max(0, Math.min(100, v));
+  const a = START + SWEEP * dialVal / 100;
+  $('arc').setAttribute('d', dialVal < 0.5 ? '' : arcPath(START, a, R));
+  const [x, y] = pt(a, 44);
+  $('dot').setAttribute('cx', x.toFixed(2)); $('dot').setAttribute('cy', y.toFixed(2));
+  $('dialText').textContent = Math.round(dialVal) + '%';
+  $('dial').setAttribute('aria-valuenow', Math.round(dialVal));
+}
+function valueFromPointer(e) {
+  const r = $('dial').getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 200 - CX, y = (e.clientY - r.top) / r.height * 200 - CY;
+  let a = Math.atan2(x, -y) * 180 / Math.PI;
+  if (a < START || a > START + SWEEP) a = dialVal < 50 ? START : START + SWEEP;
+  return (a - START) / SWEEP * 100;
+}
+
+// ---------- server ----------
+async function api(path, body) {
+  try {
+    const r = await fetch('/api/' + path, {
+      method: body ? 'POST' : 'GET', cache: 'no-store',
+      headers: {'Authorization': 'Bearer ' + token, ...(body ? {'Content-Type': 'application/json'} : {})},
+      body: body ? JSON.stringify(body) : undefined});
+    if (r.status === 401) { showLogin(); return null; }
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    $('offline').hidden = true;
+    render(s);
+    return s;
+  } catch (e) { $('offline').hidden = false; return null; }
+}
+function showLogin() { $('login').hidden = false; $('app').hidden = true; }
+$('loginForm').onsubmit = e => { e.preventDefault(); token = $('token').value.trim(); saveToken(); $('login').hidden = true; poll(); };
+
+// While the dial turns, send max. one value each 250 ms. Log only the last value.
+function sendLevel(final) {
+  const now = Date.now();
+  clearTimeout(sendTimer);
+  if (final || now - lastSend > 250) { lastSend = now; api('light', {level: Math.round(dialVal), quiet: !final}); }
+  if (!final) sendTimer = setTimeout(() => sendLevel(true), 600);
+}
+function userSet(v, final) {
+  drawDial(v); lastUserMs = Date.now();
+  $('dialSub').textContent = 'manual'; $('auto').checked = false;
+  sendLevel(final);
+}
+const dial = $('dial');
+dial.addEventListener('pointerdown', e => { dragging = true; dial.setPointerCapture(e.pointerId); userSet(valueFromPointer(e), false); });
+dial.addEventListener('pointermove', e => { if (dragging) userSet(valueFromPointer(e), false); });
+const endDrag = () => { if (dragging) { dragging = false; userSet(dialVal, true); } };
+dial.addEventListener('pointerup', endDrag);
+dial.addEventListener('pointercancel', endDrag);
+dial.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { userSet(dialVal + 5, true); e.preventDefault(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { userSet(dialVal - 5, true); e.preventDefault(); }
+});
+$('plus').onclick = () => userSet(Math.round(dialVal) + 5, true);
+$('minus').onclick = () => userSet(Math.round(dialVal) - 5, true);
+$('auto').onchange = e => { lastUserMs = Date.now(); api('light', e.target.checked ? {auto: 1} : {level: Math.round(dialVal)}); };
+$('sleepNow').onclick = () => api('sleep-now', {});
+$('awake').onclick = () => api('awake', {});
+FEATURES.forEach(f => $('f_' + f).onchange = e => { lastUserMs = Date.now(); api('features', {[f]: e.target.checked}); });
+
+['bed', 'wake'].forEach(id => $(id).addEventListener('input', () => {
+  timesDirty = true; $('saveTimes').disabled = false; $('saveTimes').textContent = 'Save times';
+}));
+$('saveTimes').onclick = async () => {
+  if (!$('bed').value || !$('wake').value) return;
+  $('saveTimes').disabled = true;
+  if (await api('schedule', {bed: $('bed').value, wake: $('wake').value})) {
+    timesDirty = false; $('saveTimes').textContent = 'Saved';
+  } else $('saveTimes').disabled = false;
+};
+
+// ---------- showing the lamp's state ----------
+const fmtLux = v => v == null ? '–' : (v < 10 ? v.toFixed(1) : Math.round(v).toString());
+
+function render(s) {
+  $('login').hidden = true; $('app').hidden = false;
+  const lamp = s.lamp.data || {}, sens = s.sensor.data || {}, f = s.features || {}, sch = s.schedule;
+  $('sub').textContent = lamp.sunset ? `${s.time} · sunset ${lamp.sunset}` : s.time;
+  $('phase').textContent = lamp.empty ? 'Room empty' : (STATE[s.engine.state] ||
+    (lamp.auto === false ? 'Manual' : (PHASE[lamp.phase] || 'Awake')));
+
+  $('lux').textContent = fmtLux(lamp.lux);
+  $('target').textContent = lamp.auto && lamp.target != null && !lamp.empty ? `target ${fmtLux(lamp.target)} lx` : '';
+  $('people').textContent = sens.people ?? '–';
+  $('peopleHint').textContent = f.manual ? 'sensing paused' : !f.radar ? 'radar off' : !s.sensor.online ? 'radar not found' : (s.sensor.data || {}).radarOk === 0 ? 'radar not responding' : 'radar on';
+  $('lamp').textContent = lamp.lamp == null ? '–' : Math.round(lamp.lamp);
+  $('mode').textContent = lamp.auto === false ? 'manual' : 'automatic';
+
+  const userBusy = dragging || Date.now() - lastUserMs < 1500;
+  if (!userBusy) {
+    $('auto').checked = lamp.auto !== false;
+    drawDial(lamp.auto === false ? (lamp.manual ?? 0) : (lamp.lamp || 0));
+    $('dialSub').textContent = lamp.auto === false ? 'manual' : 'auto';
+    FEATURES.forEach(k => { $('f_' + k).checked = !!f[k]; });
+  }
+  $('dialNote').textContent = lamp.empty ? 'Nobody is in the room, so the lamp is off. It comes back when someone returns.'
+    : (lamp.auto === false ? 'Manual: the lights stay where you set them, and radar, camera and phone tracking are paused. Switch on automatic to hand back control.'
+                           : 'Turn the dial to take over yourself.');
+  $('sleepNow').disabled = s.sleepNow || !f.automation || f.manual;
+
+  if (!timesDirty) {
+    if (document.activeElement !== $('bed')) $('bed').value = sch.bed;
+    if (document.activeElement !== $('wake')) $('wake').value = sch.wake;
+  }
+  $('schedNote').textContent = f.garmin
+    ? `Garmin sets tonight's lights-out: ${sch.effectiveBed}, fading from ${sch.fade} min before.`
+    : 'The lamp fades down over the hour before bedtime and fades back up after you wake.';
+}
+
+async function poll() {
+  if (!token) { showLogin(); return; }
+  if (polling) return;
+  polling = true;
+  try { await api('state'); } finally { polling = false; }
+}
+drawDial(0);
+poll();
+setInterval(poll, 2000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

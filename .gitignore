@@ -1,0 +1,17 @@
+# Secrets: never commit these
+.env
+firmware/*/secrets.h
+mosquitto/passwd
+
+# Personal data the server creates (sleep history, Garmin health data, Garmin login tokens)
+data/
+*.db
+mosquitto/mosquitto.db
+
+# Python
+__pycache__/
+tools/thermal_sleep_dataset*.csv
+
+# macOS and backups
+.DS_Store
+tools/sleep_classifier_v1.pkl
