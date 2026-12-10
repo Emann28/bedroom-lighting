@@ -18,7 +18,6 @@ you get up, and fade up as a sunrise in the morning.
 - **Local server:** MQTT broker, FastAPI backend and SQLite in Docker, with a phone app and a
   dashboard.
 
-Demonstration video: *link to be added*
 
 ## Repository Layout
 
